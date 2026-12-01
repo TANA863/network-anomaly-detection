@@ -4,6 +4,7 @@ import io
 import time
 import base64
 from pathlib import Path
+from html import escape
 
 import numpy as np
 import pandas as pd
@@ -19,62 +20,61 @@ from sklearn.preprocessing import LabelEncoder
 
 st.set_page_config(page_title="Nightwatch | Желі қауіпсіздігі", page_icon="◈", layout="wide")
 
-# Nightwatch интерфейсі: голографиялық стиль, қазақша мәтін және оқуға жеңіл қаріптер.
+# Nightwatch: голографиялық желі зертханасының визуалды жүйесі.
 st.markdown("""
 <style>
-:root{--ink:#f8efff;--muted:#a995b6;--line:#392941;--panel:#151020;--pink:#ff62c7;--mint:#65f1d0}
-html,body,[class*="css"]{font-family:'Source Sans','Segoe UI',Arial,sans-serif}
-.stApp{background:radial-gradient(ellipse at 72% 4%,rgba(121,47,132,.24),transparent 32%),radial-gradient(ellipse at 28% 47%,rgba(81,36,120,.15),transparent 36%),#0b0812;color:var(--ink)}
-.block-container{padding-top:1.45rem;max-width:1500px}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#100b19,#0c0913);border-right:1px solid #32243b}
-[data-testid="stSidebar"] *{color:#d8c8e1}
-[data-testid="stMetric"]{background:linear-gradient(135deg,rgba(37,25,48,.96),rgba(20,15,31,.96));border:1px solid #46304f;padding:18px 20px;border-radius:17px;box-shadow:0 10px 28px #0002}
-[data-testid="stMetricLabel"]{color:#ad9ab9!important;font-size:.78rem}
-[data-testid="stMetricValue"]{color:#fff3ff!important}
-[data-testid="stFileUploader"]{background:#151020;border:1px dashed #815092;border-radius:15px;padding:12px}
-.stButton>button{background:linear-gradient(100deg,#e452b5,#9360f4);border:0;color:white;border-radius:11px;font-weight:800;padding:.55rem 1.2rem;box-shadow:0 5px 22px #e452b533}
-.stButton>button:hover{border:0;color:white;filter:brightness(1.12)}
-[data-testid="stDataFrame"]{border:1px solid #382940;border-radius:12px;overflow:hidden}
-[data-testid="stAlert"]{border-radius:13px}
-hr{border-color:#31243a}
-.nw-kicker{color:#b68ac8;font-family:Consolas,monospace;font-size:12px;letter-spacing:1.5px}
-.nw-title{font-family:Georgia,'Source Serif',serif;font-size:37px;font-weight:800;letter-spacing:-1.5px;margin:0;color:#fff6ff}
-.nw-sub{color:#aa99b4;margin-top:4px;font-size:14px}
-.nw-chip{display:inline-block;border:1px solid #4c3655;background:#1c1424;border-radius:22px;padding:8px 13px;color:#d9c5e2;font:12px Consolas,monospace}
-.nw-card{background:linear-gradient(145deg,rgba(28,20,38,.96),rgba(17,13,25,.96));border:1px solid #3d2c46;border-radius:18px;padding:19px 20px}
-.nw-note{color:#9d8ba8;font-size:12px;line-height:1.6}
-.nw-pill{display:inline-block;border-radius:20px;padding:5px 10px;font-size:10px;font-weight:800;letter-spacing:.8px}
+:root{--ink:#eff4ff;--muted:#9aa7c6;--line:rgba(157,179,255,.16);--panel:rgba(17,23,43,.76);--cyan:#70eaff;--violet:#a58bff;--pink:#f58de0}
+html,body,[class*="css"]{font-family:'Segoe UI',Arial,sans-serif}
+.stApp{background:radial-gradient(ellipse at 78% 4%,rgba(86,77,193,.28),transparent 28%),radial-gradient(ellipse at 16% 36%,rgba(38,139,176,.13),transparent 30%),#080b16;color:var(--ink)}
+.block-container{padding-top:1.1rem;padding-bottom:3rem;max-width:1500px}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(13,19,37,.98),rgba(8,12,25,.98));border-right:1px solid var(--line)}
+[data-testid="stSidebar"] *{color:#d9e2fb}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{border:1px solid transparent;border-radius:10px;padding:7px 10px;transition:.2s ease}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:rgba(117,143,255,.1);border-color:var(--line)}
+[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(25,33,58,.88),rgba(12,18,34,.92));border:1px solid var(--line);padding:18px 20px;border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
+[data-testid="stMetricLabel"]{color:#9cabc9!important;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+[data-testid="stMetricValue"]{color:#f5f7ff!important;font-weight:700}
+[data-testid="stFileUploader"]{background:rgba(17,24,44,.68);border:1px dashed rgba(112,234,255,.48);border-radius:16px;padding:12px}
+[data-testid="stFileUploaderDropzone"]{background:rgba(14,20,39,.78);border-color:rgba(112,234,255,.32)}
+[data-testid="stFileUploaderDropzone"] *{color:#c6d1ed!important}
+.stButton>button,[data-testid="stDownloadButton"] button{background:linear-gradient(105deg,#397fbc,#7454cd 58%,#bd5eb8);border:1px solid rgba(180,201,255,.25);color:#fff;border-radius:11px;font-weight:700;padding:.58rem 1.1rem;box-shadow:0 6px 24px rgba(99,92,218,.2);transition:.2s ease}
+.stButton>button:hover,[data-testid="stDownloadButton"] button:hover{border-color:rgba(112,234,255,.7);filter:brightness(1.12);transform:translateY(-1px)}
+[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(16,22,41,.65)}
+[data-testid="stAlert"]{border-radius:13px;background:rgba(21,28,49,.85)}
+[data-testid="stExpander"]{background:rgba(17,24,44,.64);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] summary p{background:transparent!important;color:#e2eaff!important}
+[data-testid="stSelectbox"] div[data-baseweb="select"]>div{background:#121a30!important;color:#e7edff!important;border-color:rgba(157,179,255,.2)!important;border-radius:10px}
+[data-testid="stSlider"] label,[data-testid="stSlider"] label p{color:#bbc8e7!important}
+header[data-testid="stHeader"]{background:transparent}
+hr{border-color:var(--line)}
+.nw-kicker{color:var(--cyan);font-family:Consolas,monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.nw-title{font-family:Georgia,'Times New Roman',serif;font-size:38px;font-weight:700;letter-spacing:-1.2px;margin:0;color:#f5f6ff}
+.nw-sub{color:#aab6d2;margin-top:5px;font-size:14px}
+.nw-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(112,234,255,.24);background:rgba(18,33,52,.64);border-radius:30px;padding:7px 12px;color:#bfefff;font:11px Consolas,monospace;letter-spacing:.04em}
+.nw-note{color:#96a4c2;font-size:12px;line-height:1.65}
+.nw-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:22px;min-height:330px;margin:18px 0 28px;padding:30px 34px;border:1px solid rgba(153,179,255,.2);border-radius:26px;background:radial-gradient(ellipse at 78% 48%,rgba(72,154,196,.16),transparent 38%),linear-gradient(115deg,rgba(18,27,50,.97),rgba(13,18,36,.94) 58%,rgba(30,23,57,.9));box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
+.nw-hero:before{content:"";position:absolute;inset:-50%;z-index:-1;background:repeating-radial-gradient(ellipse at 73% 54%,transparent 0 62px,rgba(112,234,255,.055) 63px 64px,transparent 65px 102px);transform:rotate(-17deg);animation:nw-drift 34s linear infinite}
+.nw-hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(112,234,255,.65),rgba(165,139,255,.5),transparent)}
+.nw-hero-copy{position:relative;z-index:2;max-width:590px}
+.nw-hero-kicker{display:flex;align-items:center;gap:10px;color:#8fa4c8;font:10px Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase}
+.nw-live-dot{width:7px;height:7px;border-radius:50%;background:#69f4cf;box-shadow:0 0 14px #69f4cf;animation:nw-pulse 1.8s ease-in-out infinite}
+.nw-hero-title{margin:24px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(36px,4.4vw,62px);line-height:.98;letter-spacing:-2px;color:#f3f5ff}
+.nw-hero-title span{display:block;background:linear-gradient(95deg,#8aeaff 4%,#b3a4ff 48%,#f2a4ec 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nw-hero-description{max-width:470px;color:#aab8d5;font-size:14px;line-height:1.75}
+.nw-hero-stats{display:flex;gap:26px;margin-top:24px;padding-top:17px;border-top:1px solid rgba(157,179,255,.14)}
+.nw-hero-stat strong{display:block;color:#f2f5ff;font:700 22px Consolas,monospace}
+.nw-hero-stat span{display:block;margin-top:4px;color:#8292b4;font:9px Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+.nw-hero-visual{position:relative;min-width:0;display:grid;place-items:center}
+.nw-hero-visual:before,.nw-hero-visual:after{content:"";position:absolute;width:min(35vw,390px);aspect-ratio:1;border:1px solid rgba(112,234,255,.24);border-radius:50%;transform:rotate(-24deg) scaleY(.34);box-shadow:0 0 22px rgba(112,234,255,.12);animation:nw-orbit 20s linear infinite}
+.nw-hero-visual:after{width:min(30vw,330px);border-color:rgba(245,141,224,.28);transform:rotate(25deg) scaleY(.42);animation-direction:reverse;animation-duration:28s}
+.nw-hero-art{position:relative;z-index:1;width:min(100%,470px);height:auto;max-height:300px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 12px 34px rgba(94,208,255,.18));mix-blend-mode:screen}
+.nw-hero-tag{position:absolute;right:18px;bottom:9px;color:#8ea4c8;font:9px Consolas,monospace;letter-spacing:1.4px}
+@keyframes nw-pulse{50%{opacity:.45;box-shadow:0 0 5px #69f4cf}}
+@keyframes nw-orbit{to{rotate:360deg}}
+@keyframes nw-drift{to{transform:rotate(343deg)}}
+@media(max-width:850px){.nw-hero{grid-template-columns:1fr;padding:25px;gap:8px}.nw-hero-visual{min-height:220px}.nw-hero-art{max-height:230px}.nw-hero-title{font-size:42px}.nw-hero-stats{gap:18px}}
+@media(prefers-reduced-motion:reduce){.nw-hero:before,.nw-live-dot,.nw-hero-visual:before,.nw-hero-visual:after{animation:none}}
 footer{visibility:hidden}
-</style>
-""", unsafe_allow_html=True)
-
-# Басты бетте голографиялық зертхана стилі қолданылады.
-st.markdown("""
-<style>
-.stApp{background:radial-gradient(ellipse at 77% 15%,rgba(208,184,245,.32),transparent 34%),linear-gradient(145deg,#f6f3fb,#eff2f9 55%,#f4eff8)!important;color:#352746!important}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,#fdfbff,#f2eef8)!important;border-right:1px solid #e2d9ed!important}
-[data-testid="stSidebar"] *{color:#55466b!important}
-[data-testid="stMetric"]{background:rgba(255,255,255,.78)!important;border:1px solid #e5dced!important;box-shadow:0 12px 32px rgba(88,66,117,.08)!important}
-[data-testid="stMetricLabel"]{color:#786889!important}[data-testid="stMetricValue"]{color:#352746!important}
-[data-testid="stFileUploader"]{background:rgba(255,255,255,.72)!important;border:1px dashed #c4add9!important}
-[data-testid="stFileUploaderDropzone"]{background:rgba(255,255,255,.82)!important;border:1px dashed #c4add9!important}
-[data-testid="stFileUploaderDropzone"] *{color:#68547d!important}
-[data-testid="stFileUploaderDropzone"] button{min-width:142px;position:relative!important;overflow:hidden!important;background:#fff!important}
-[data-testid="stFileUploaderDropzone"] button::before{content:"";position:absolute;inset:1px;border-radius:8px;background:#fff;z-index:1;pointer-events:none}
-[data-testid="stFileUploaderDropzone"] button::after{content:"Файлды таңдау";font-size:14px;color:#68547d!important;position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none}
-[data-testid="stFileUploaderDropzoneInstructions"]{display:none!important}
-[data-testid="stFileUploaderDropzone"] small{display:none!important}
-[data-testid="stDataFrame"]{border:1px solid #e4dced!important}
-[data-testid="stExpander"]{background:rgba(255,255,255,.78)!important;border:1px solid #e3d8ed!important;border-radius:16px!important;overflow:hidden}
-[data-testid="stExpander"] summary,[data-testid="stExpander"] summary p{background:transparent!important;color:#49365f!important}
-[data-testid="stExpander"] label,[data-testid="stExpander"] label p{color:#55466b!important}
-[data-testid="stSelectbox"] div[data-baseweb="select"]>div{background:#fff!important;color:#49365f!important;border-color:#d9cbe5!important}
-[data-testid="stSlider"] label,[data-testid="stSlider"] label p{color:#55466b!important}
-header[data-testid="stHeader"]{background:transparent!important}
-.nw-kicker{color:#8a63ac!important}.nw-title{color:#352746!important}.nw-sub{color:#776989!important}
-.nw-chip{border-color:#e3d8ed!important;background:rgba(255,255,255,.6)!important;color:#68547d!important}
-.nw-card{background:rgba(255,255,255,.7)!important;border-color:#e3d8ed!important}.nw-note{color:#786b84!important}
-.nw-panel-art{width:100%;height:auto;max-height:190px;object-fit:contain;display:block;margin:0 auto 8px;filter:drop-shadow(0 12px 22px rgba(102,77,143,.11));border-radius:18px}
 </style>
 """, unsafe_allow_html=True)
 
@@ -123,10 +123,10 @@ def read_csv_bytes(data: bytes, sample_limit: int = 50000) -> tuple[pd.DataFrame
 
 def style_fig(fig, height=270):
     fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      font=dict(family="Source Sans, Segoe UI, sans-serif", color="#6f607f", size=12),
-                      margin=dict(l=8, r=8, t=12, b=8), legend=dict(font=dict(color="#6f607f")))
-    fig.update_xaxes(gridcolor="rgba(118,96,140,.14)", zerolinecolor="rgba(118,96,140,.14)")
-    fig.update_yaxes(gridcolor="rgba(118,96,140,.14)", zerolinecolor="rgba(118,96,140,.14)")
+                      font=dict(family="Segoe UI, sans-serif", color="#c3cde5", size=12),
+                      margin=dict(l=8, r=8, t=12, b=8), legend=dict(font=dict(color="#c3cde5")))
+    fig.update_xaxes(gridcolor="rgba(168,187,230,.12)", zerolinecolor="rgba(168,187,230,.12)", color="#aebbd8")
+    fig.update_yaxes(gridcolor="rgba(168,187,230,.12)", zerolinecolor="rgba(168,187,230,.12)", color="#aebbd8")
     return fig
 
 with st.sidebar:
@@ -160,14 +160,13 @@ df = df.dropna(axis=1, how="all")
 
 if page == "Басты бет":
     st.markdown("<div class='nw-kicker'>NIGHTWATCH · ЖЕЛІ ҚАУІПСІЗДІГІ</div>", unsafe_allow_html=True)
-    st.markdown("<div class='nw-title'>Желілік оқиғалар панелі</div><div class='nw-sub'>CSV трафигі, модель көрсеткіштері және күдікті қосылымдар.</div>", unsafe_allow_html=True)
 elif page == "Деректер зертханасы":
     st.markdown("<div class='nw-kicker'>NIGHTWATCH · ДЕРЕКТЕР</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Деректер зертханасы</div><div class='nw-sub'>Файлдың жолдарын, бағандарын және бос ұяшықтарын тексеріңіз.</div>", unsafe_allow_html=True)
 else:
     st.markdown("<div class='nw-kicker'>NIGHTWATCH · ЖОБА</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Жоба туралы</div><div class='nw-sub'>Жобаның мақсаты, дерек көзі және модельдердің шектеулері.</div>", unsafe_allow_html=True)
-st.markdown(f"<div style='margin:12px 0 16px'><span class='nw-chip'>ДЕРЕК КӨЗІ · {data_origin}</span></div>", unsafe_allow_html=True)
+st.markdown(f"<div style='margin:12px 0 16px'><span class='nw-chip'>◉ ДЕРЕК КӨЗІ · {escape(data_origin)}</span></div>", unsafe_allow_html=True)
 if was_sampled:
     st.info(f"Файл көлемі үлкен болғандықтан, талдау үшін {len(df):,} жол кездейсоқ іріктелді (файлда барлығы {source_rows:,} жол). Метрикалар осы іріктемеге есептеледі.")
 
@@ -216,6 +215,26 @@ if page == "Деректер зертханасы":
             st.dataframe(numeric.describe().T, use_container_width=True)
     st.caption("Қайталанған ағындар есепте көрсетіледі, автоматты түрде өшірілмейді: бірдей сипаттамалы желі оқиғалары деректе бірнеше рет кездесуі мүмкін.")
     st.stop()
+
+if page == "Басты бет":
+    st.markdown(f"""
+    <section class="nw-hero">
+      <div class="nw-hero-copy">
+        <div class="nw-hero-kicker"><span class="nw-live-dot"></span> Network intelligence · Жүйе дайын</div>
+        <div class="nw-hero-title">Көрінбейтінді<br><span>көрінетін ет.</span></div>
+        <div class="nw-hero-description">Желілік ағындарды зертте. Қалыпты үлгіден ауытқыған белсенділікті байқап, әр модель шешімін нақты дерекпен салыстыр.</div>
+        <div class="nw-hero-stats">
+          <div class="nw-hero-stat"><strong>{len(df):,}</strong><span>ағын бақылауда</span></div>
+          <div class="nw-hero-stat"><strong>{df.shape[1]:02d}</strong><span>дерек бағаны</span></div>
+          <div class="nw-hero-stat"><strong>04</strong><span>талдау моделі</span></div>
+        </div>
+      </div>
+      <div class="nw-hero-visual">
+        <img class="nw-hero-art" alt="Голографиялық планетадағы желі ағындары" src="data:image/svg+xml;base64,{hero_b64}">
+        <div class="nw-hero-tag">N/W · FLOW RADAR · 01</div>
+      </div>
+    </section>
+    """, unsafe_allow_html=True)
 
 # Main overview
 numeric = df.select_dtypes(include=np.number).replace([np.inf, -np.inf], np.nan)
@@ -280,8 +299,6 @@ with left:
 with right:
     with st.container(border=True):
         st.markdown("#### Желі белсенділігінің күйі")
-        if page == "Басты бет":
-            st.markdown(f'<img class="nw-panel-art" alt="Желі байланыстары бейнеленген голографиялық планета" src="data:image/svg+xml;base64,{hero_b64}">', unsafe_allow_html=True)
         if has_label:
             display_labels = df[label_col].fillna("Белгісіз").astype(str)
             normal_candidates = {"BENIGN", "BENIGN TRAFFIC", "NORMAL", "NORMAL TRAFFIC", "0", "ҚАЛЫПТЫ"}
