@@ -13,7 +13,7 @@ import streamlit as st
 from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest, RandomForestClassifier
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
-                             precision_score, recall_score)
+                             precision_score, recall_score, classification_report)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 
@@ -198,10 +198,23 @@ if page == "Деректер зертханасы":
         st.metric("Талдаудағы жол саны", f"{len(df):,}")
         st.metric("Баған саны", f"{df.shape[1]:,}")
         st.metric("Бос ұяшық саны", f"{int(df.isna().sum().sum()):,}")
+        st.metric("Қайталанған жол", f"{int(df.duplicated().sum()):,}")
         if not numeric.empty:
             feature = st.selectbox("Сандық бағанды таңдаңыз", numeric.columns)
             fig = px.histogram(df, x=feature, nbins=35, color_discrete_sequence=["#da69d7"])
             st.plotly_chart(style_fig(fig, 260), use_container_width=True)
+    missing = df.isna().sum().rename("Бос мән саны").to_frame()
+    missing["Бос мән үлесі"] = (missing["Бос мән саны"] / max(len(df), 1)).map(lambda value: f"{value:.1%}")
+    missing = missing[missing["Бос мән саны"] > 0].sort_values("Бос мән саны", ascending=False)
+    with st.expander("Бағандар бойынша бос мәндер есебі", expanded=not missing.empty):
+        if missing.empty:
+            st.success("Бос мән табылмады.")
+        else:
+            st.dataframe(missing, use_container_width=True)
+    if not numeric.empty:
+        with st.expander("Сандық белгілердің статистикасы"):
+            st.dataframe(numeric.describe().T, use_container_width=True)
+    st.caption("Қайталанған ағындар есепте көрсетіледі, автоматты түрде өшірілмейді: бірдей сипаттамалы желі оқиғалары деректе бірнеше рет кездесуі мүмкін.")
     st.stop()
 
 # Main overview
@@ -301,21 +314,39 @@ if run:
     else:
         clean = df.copy()
         clean[numeric.columns] = numeric
-        clean = clean.dropna(subset=list(numeric.columns))
         if len(clean) > max_rows:
             clean = clean.sample(max_rows, random_state=42)
-        X = clean.select_dtypes(include=np.number).replace([np.inf,-np.inf], np.nan)
-        X = X.fillna(X.median()).clip(lower=-1e12, upper=1e12)
-        if has_label:
-            y_raw=clean[label_col].fillna("Белгісіз").astype(str)
-            mask=y_raw.value_counts()[y_raw].values >= 2
-            X=X.loc[mask].drop(columns=[label_col], errors="ignore"); y_raw=y_raw.loc[mask]
-            if y_raw.nunique()<2:
+        feature_columns = [column for column in numeric.columns if not has_label or column != label_col]
+        X = clean[feature_columns].replace([np.inf, -np.inf], np.nan)
+        X = X.dropna(axis=1, how="all")
+        if X.shape[1] == 0:
+            st.error("Нысана белгісінен бөлек, модельге жарайтын сандық баған табылмады.")
+        elif has_label:
+            y_raw = clean[label_col].astype("string")
+            labelled = y_raw.notna()
+            X = X.loc[labelled]
+            y_raw = y_raw.loc[labelled].astype(str)
+            class_sizes = y_raw.value_counts()
+            keep = y_raw.isin(class_sizes[class_sizes >= 2].index)
+            X, y_raw = X.loc[keep], y_raw.loc[keep]
+            if y_raw.nunique() < 2:
                 st.error("Салыстыру үшін нысана бағанында кемінде екі класс және әр класта екіден көп мысал болуы керек.")
             else:
-                enc=LabelEncoder(); y=enc.fit_transform(y_raw)
-                strat=y if pd.Series(y).value_counts().min() >= 2 else None
-                Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.25,random_state=42,stratify=strat)
+                enc = LabelEncoder()
+                y = enc.fit_transform(y_raw)
+                test_rows = int(np.ceil(.25 * len(y)))
+                class_count = len(enc.classes_)
+                strat = y if (pd.Series(y).value_counts().min() >= 2 and
+                              test_rows >= class_count and len(y) - test_rows >= class_count) else None
+                Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=.25, random_state=42, stratify=strat)
+                if strat is None:
+                    st.warning("Дерек көлемі әр класты екі жиынға да жеткілікті бөлмеді. Тест метрикаларын осы шектеумен түсіндіріңіз.")
+                # Impute from training data only to avoid leaking test-set information.
+                medians = Xtr.median().fillna(0)
+                Xtr = Xtr.fillna(medians).fillna(0).clip(lower=-1e12, upper=1e12)
+                Xte = Xte.fillna(medians).fillna(0).clip(lower=-1e12, upper=1e12)
+                missing_rows = int(clean[feature_columns].isna().any(axis=1).sum()) if feature_columns else 0
+                st.caption(f"Дайындық: бос белгі мәндері оқыту жиынының медианасымен толтырылды; түгел бос сандық бағандар алынып тасталды. Бос мәні болған бастапқы жол: {missing_rows:,}.")
                 models={"Бастапқы үлгі · ең жиі класс":DummyClassifier(strategy="most_frequent"),"Random Forest":RandomForestClassifier(n_estimators=120,max_depth=18,class_weight="balanced",n_jobs=-1,random_state=42),"Gradient Boosting":HistGradientBoostingClassifier(max_iter=100,learning_rate=.1,random_state=42)}
                 results=[]; predictions={}; timings={}
                 progress=st.progress(0)
@@ -327,12 +358,54 @@ if run:
                 res=pd.DataFrame(results).sort_values("F1 өлшемі",ascending=False)
                 st.success(f"Модельдерді салыстыру аяқталды. Тексерілген жол: {len(Xte):,}.")
                 st.dataframe(res.style.format({c:"{:.3f}" for c in ["Дәлдік","Нақтылық (Precision)","Толықтық (Recall)","F1 өлшемі"]}),use_container_width=True,hide_index=True)
+                score_fig = px.bar(res, x="F1 өлшемі", y="Модель", orientation="h", color="F1 өлшемі",
+                                   text="F1 өлшемі", color_continuous_scale=[[0,"#8060b5"],[1,"#e452b5"]],
+                                   title="Тест жиынындағы F1 салыстыруы")
+                score_fig.update_traces(texttemplate="%{text:.3f}", textposition="outside")
+                score_fig.update_layout(coloraxis_showscale=False, yaxis={"categoryorder":"total ascending"})
+                st.plotly_chart(style_fig(score_fig, 260), use_container_width=True)
+                st.download_button("Салыстыру кестесін жүктеу", res.to_csv(index=False).encode("utf-8-sig"),
+                                   file_name="nightwatch_model_comparison.csv", mime="text/csv")
                 chosen=st.selectbox("Нәтижесін және күдікті болжамдарын қарайтын модель",list(models.keys()),index=list(models.keys()).index(res.iloc[0]["Модель"]))
-                cm=confusion_matrix(yte,predictions[chosen])
+                selected_model = models[chosen]
+                if hasattr(selected_model, "feature_importances_"):
+                    importance = pd.Series(selected_model.feature_importances_, index=Xtr.columns, name="Маңыздылық")
+                    importance = importance.nlargest(12).sort_values().rename_axis("Белгі").reset_index()
+                    importance_fig = px.bar(importance, x="Маңыздылық", y="Белгі", orientation="h",
+                                            color="Маңыздылық", color_continuous_scale=[[0,"#8060b5"],[1,"#e452b5"]],
+                                            title="Random Forest үшін маңызды белгілер")
+                    importance_fig.update_layout(coloraxis_showscale=False)
+                    st.plotly_chart(style_fig(importance_fig, 320), use_container_width=True)
+                    st.caption("Белгінің маңыздылығы модель шешіміндегі үлесті көрсетеді; ол себеп-салдарды дәлелдемейді.")
+                cm=confusion_matrix(yte,predictions[chosen],labels=np.arange(len(enc.classes_)))
                 cf=px.imshow(cm,text_auto=True,x=[str(c) for c in enc.classes_],y=[str(c) for c in enc.classes_],color_continuous_scale=[[0,"#1a1423"],[1,"#ed57bd"]],labels=dict(x="Болжанған класс",y="Нақты класс",color="Саны"),aspect="auto")
                 st.plotly_chart(style_fig(cf,330),use_container_width=True)
                 predicted_labels=enc.inverse_transform(predictions[chosen]).astype(str)
                 actual_labels=enc.inverse_transform(yte).astype(str)
+                report_values = classification_report(yte, predictions[chosen], labels=np.arange(len(enc.classes_)),
+                                                      target_names=[str(value) for value in enc.classes_],
+                                                      output_dict=True, zero_division=0)
+                report = pd.DataFrame([{"Класс": name, "Нақтылық": values["precision"],
+                                        "Толықтық": values["recall"], "F1": values["f1-score"],
+                                        "Мысал саны": values["support"]}
+                                       for name, values in report_values.items() if isinstance(values, dict)])
+                st.markdown("#### Класс бойынша бағалау")
+                st.dataframe(report.style.format({"Нақтылық":"{:.3f}","Толықтық":"{:.3f}","F1":"{:.3f}","Мысал саны":"{:.0f}"}),
+                             use_container_width=True)
+                error_mask = predicted_labels != actual_labels
+                errors = Xte.loc[error_mask].copy()
+                errors.insert(0,"CSV жолы",errors.index + 2)
+                errors.insert(0,"Нақты класс",actual_labels[error_mask])
+                errors.insert(1,"Болжанған класс",predicted_labels[error_mask])
+                st.markdown("#### Қате болжамдар")
+                st.caption(f"Тест жиынында {len(errors):,} қате болжам бар. Төмендегі жолдар қай кластардың шатасқанын көрсетеді.")
+                st.caption("CSV жолы бағаны файлдағы тақырып жолын есепке алады; үлкен файлда ол жүктелген іріктеменің жолын көрсетеді.")
+                if errors.empty:
+                    st.success("Таңдалған модель тест жиынындағы жолдарды қате жіктемеді.")
+                else:
+                    st.dataframe(errors.head(100),use_container_width=True,hide_index=True)
+                    st.download_button("Қате болжамдарды жүктеу", errors.to_csv(index=False).encode("utf-8-sig"),
+                                       file_name="nightwatch_misclassified_flows.csv", mime="text/csv")
                 normal_value=normal_label if normal_label and normal_label != "Автоматты анықтау" else next((str(c) for c in enc.classes_ if str(c).strip().upper() in {"BENIGN","BENIGN TRAFFIC","NORMAL","NORMAL TRAFFIC","0"}), None)
                 st.markdown("#### Күдікті деп белгіленген қосылымдар")
                 if normal_value is None:
@@ -340,6 +413,7 @@ if run:
                 else:
                     alert_mask=predicted_labels != str(normal_value)
                     alerts=Xte.loc[alert_mask].copy()
+                    alerts.insert(0,"CSV жолы",alerts.index + 2)
                     alerts.insert(0,"Нақты класс",actual_labels[alert_mask])
                     alerts.insert(1,"Модель болжамы",predicted_labels[alert_mask])
                     if alerts.empty:
@@ -349,6 +423,7 @@ if run:
                         st.dataframe(alerts.head(100),use_container_width=True,hide_index=True)
                 st.caption("Ескерту: тест бөлінісі жүктелген файлдан алынған. Жолдардың уақыты ескерілмесе, жаңа желідегі сапа бұдан төмен болуы мүмкін. Болжам шабуылдың дәлелі емес.")
         else:
+            X = X.fillna(X.median()).fillna(0).clip(lower=-1e12, upper=1e12)
             if len(X)<30:
                 st.error("Аномалия моделін үйрету үшін кемінде 30 жарамды жол керек.")
             else:
@@ -356,6 +431,7 @@ if run:
                 start=time.perf_counter(); pred=model.fit_predict(X); elapsed=time.perf_counter()-start
                 score=-model.score_samples(X)
                 out=df.loc[X.index].copy(); out["Аномалия ұпайы"]=score; out["Модель нәтижесі"]=np.where(pred==-1,"КҮМӘНДІ","ҚАЛЫПТЫ")
+                out.insert(0,"CSV жолы",out.index + 2)
                 flagged=out[out["Модель нәтижесі"]=="КҮМӘНДІ"].sort_values("Аномалия ұпайы",ascending=False)
                 if not flagged.empty:
                     high_cut=out["Аномалия ұпайы"].quantile(.99)
@@ -368,6 +444,8 @@ if run:
                 st.markdown("#### Күдікті қосылымдар")
                 st.caption("Тексеру басымдығы аномалия ұпайының осы файлдағы үлестіріміне сүйенеді. Бұл баға қауіптің нақты деңгейін немесе шабуылды дәлелдемейді.")
                 st.dataframe(flagged.head(100),use_container_width=True,hide_index=True)
+                st.download_button("Күдікті ағындарды жүктеу", flagged.to_csv(index=False).encode("utf-8-sig"),
+                                   file_name="nightwatch_suspicious_flows.csv", mime="text/csv")
 
 st.divider()
 st.markdown("<div class='nw-note'>Оқу жобасының прототипі · Күмәнді белгі қосымша тексеруді қажет етеді. Сандық мәндер нақты файлды талдағаннан кейін есептеледі.</div>",unsafe_allow_html=True)
