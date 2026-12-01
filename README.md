@@ -71,7 +71,7 @@ streamlit run app.py
 
 ```text
 app.py                     # Streamlit интерфейсі, EDA және ML ағыны
-assets/orbit-hero.svg      # Голографиялық басты бет иллюстрациясы
+assets/orbit-hero.svg      # Сөзсіз, желі планетасын бейнелейтін SVG иллюстрациясы
 .streamlit/config.toml     # Streamlit сервер және жүктеу шегі
 requirements.txt           # Python тәуелділіктері
 README.md                  # Жоба, дерек, әдіс және іске қосу нұсқаулығы

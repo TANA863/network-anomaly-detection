@@ -220,7 +220,7 @@ if page == "Басты бет":
     st.markdown(f"""
     <section class="nw-hero">
       <div class="nw-hero-copy">
-        <div class="nw-hero-kicker"><span class="nw-live-dot"></span> Network intelligence · Жүйе дайын</div>
+        <div class="nw-hero-kicker"><span class="nw-live-dot"></span> Желі радары · Жүйе дайын</div>
         <div class="nw-hero-title">Көрінбейтінді<br><span>көрінетін ет.</span></div>
         <div class="nw-hero-description">Желілік ағындарды зертте. Қалыпты үлгіден ауытқыған белсенділікті байқап, әр модель шешімін нақты дерекпен салыстыр.</div>
         <div class="nw-hero-stats">
@@ -231,7 +231,7 @@ if page == "Басты бет":
       </div>
       <div class="nw-hero-visual">
         <img class="nw-hero-art" alt="Голографиялық планетадағы желі ағындары" src="data:image/svg+xml;base64,{hero_b64}">
-        <div class="nw-hero-tag">N/W · FLOW RADAR · 01</div>
+        <div class="nw-hero-tag">N/W · АҒЫН РАДАРЫ · 01</div>
       </div>
     </section>
     """, unsafe_allow_html=True)
