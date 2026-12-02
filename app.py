@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import time
 import base64
+from datetime import datetime
 from pathlib import Path
 from html import escape
 
@@ -268,6 +269,61 @@ if page in {"Анықтау", "Қолмен тексеру", "Тірі симу�
                 if anomaly:
                     alert.error(f"Аномалия анықталды · {probability:.1%}")
                 time.sleep(1)
+            # Export the full simulation history; the on-screen table remains limited to 10 latest events.
+            from reportlab.lib import colors
+            from reportlab.lib.enums import TA_CENTER
+            from reportlab.lib.pagesizes import A4
+            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+            from reportlab.lib.units import mm
+            from reportlab.pdfbase import pdfmetrics
+            from reportlab.pdfbase.ttfonts import TTFont
+            from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+
+            pdf_buffer = io.BytesIO()
+            pdf_doc = SimpleDocTemplate(pdf_buffer, pagesize=A4, rightMargin=18*mm, leftMargin=18*mm, topMargin=18*mm, bottomMargin=18*mm)
+            font_candidates = [Path("C:/Windows/Fonts/arial.ttf"), Path("C:/Windows/Fonts/calibri.ttf"),
+                               Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+                               Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf")]
+            body_font = "Helvetica"
+            for font_path in font_candidates:
+                if font_path.exists():
+                    try:
+                        pdfmetrics.registerFont(TTFont("NightwatchUnicode", str(font_path)))
+                        body_font = "NightwatchUnicode"
+                        break
+                    except Exception:
+                        pass
+            styles = getSampleStyleSheet()
+            title_style = ParagraphStyle("NightwatchTitle", parent=styles["Title"], fontName=body_font, fontSize=17, leading=22, alignment=TA_CENTER, textColor=colors.HexColor("#263b70"))
+            body_style = ParagraphStyle("NightwatchBody", parent=styles["Normal"], fontName=body_font, fontSize=9, leading=13)
+            pdf_story = [Paragraph("NIGHTWATCH — Тірі симуляция журналы", title_style), Spacer(1, 5*mm),
+                         Paragraph(f"Құрылған уақыты: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", body_style),
+                         Paragraph(f"Оқиға саны: {len(events)} · Аномалия саны: {total}", body_style), Spacer(1, 5*mm)]
+            table_rows = [["Уақыт", "Нәтиже", "Ықтималдық"]]
+            table_rows.extend([[event["Уақыт"], "АНОМАЛИЯ" if "Anomaly" in event["Нәтиже"] else "Қалыпты", event["Ықтималдық"]] for event in reversed(events)])
+            pdf_table = Table(table_rows, colWidths=[35*mm, 75*mm, 40*mm], repeatRows=1)
+            pdf_table_style = [
+                ("FONTNAME", (0, 0), (-1, -1), body_font), ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#24375e")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f2f5fb")]),
+                ("GRID", (0, 0), (-1, -1), .35, colors.HexColor("#c8d0df")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+            ]
+            for row_index, event in enumerate(reversed(events), start=1):
+                if "Anomaly" in event["Нәтиже"]:
+                    pdf_table_style.extend([
+                        ("BACKGROUND", (0, row_index), (-1, row_index), colors.HexColor("#fff0f2")),
+                        ("TEXTCOLOR", (1, row_index), (1, row_index), colors.HexColor("#b4233d")),
+                    ])
+            pdf_table.setStyle(TableStyle(pdf_table_style))
+            pdf_story.append(pdf_table)
+            pdf_doc.build(pdf_story)
+            st.session_state["live_pdf_bytes"] = pdf_buffer.getvalue()
+            st.session_state["live_pdf_name"] = f"nightwatch_live_log_{datetime.now():%Y%m%d_%H%M%S}.pdf"
+        if st.session_state.get("live_pdf_bytes"):
+            st.download_button("📄 Журналды PDF ретінде сақтау", st.session_state["live_pdf_bytes"],
+                               file_name=st.session_state["live_pdf_name"], mime="application/pdf")
     st.stop()
 
 if page == "Басты бет":
@@ -336,7 +392,7 @@ if page == "Басты бет":
     <section class="nw-hero">
       <div class="nw-hero-copy">
         <div class="nw-hero-kicker"><span class="nw-live-dot"></span> Желі радары · Жүйе дайын</div>
-        <div class="nw-hero-title">Көрінбейтінді<br><span>көрінетін ет.</span></div>
+        <div class="nw-hero-title">Желің қауіпсіз бе?<br><span>Тексеріп көр</span></div>
         <div class="nw-hero-description">Nightwatch желілік ағындарды талдап, қалыпты үлгіден ауытқыған белсенділікті көрсетеді. Демо режимінде белгіленген синтетикалық ағындар қолданылады; CSV жүктесеңіз, оның кластарын және белгілерін зерттей аласыз. Нәтиже оқу мен бастапқы талдауға арналған.</div>
         <div class="nw-hero-stats">
           <div class="nw-hero-stat"><strong>{len(df):,}</strong><span>ағын бақылауда</span></div>
