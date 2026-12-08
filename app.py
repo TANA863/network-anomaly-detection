@@ -23,6 +23,91 @@ from nightwatch_supabase import create_supabase_client, get_supabase_config, log
 
 st.set_page_config(page_title="Nightwatch | Желі қауіпсіздігі", page_icon="◈", layout="wide")
 
+# Keep a stable language choice across Streamlit reruns. Page logic retains its
+# original internal identifiers; only labels shown to the user are translated.
+LANGS = {"Қазақша": "kk", "Русский": "ru", "English": "en"}
+LANG_TEXT = {
+    "kk": {},
+    "ru": {
+        "Қош келдіңіз":"Добро пожаловать", "Жалғастыру үшін аккаунтқа кіріңіз немесе жаңасын жасаңыз.":"Войдите в аккаунт или создайте новый, чтобы продолжить.",
+        "ҚАУІПСІЗ КІРУ":"БЕЗОПАСНЫЙ ВХОД", "Кіру":"Войти", "Тіркелу":"Регистрация", "Құпиясөз":"Пароль",
+        "Электрондық пошта":"Электронная почта", "Құпиясөзді ұмыттыңыз ба?":"Забыли пароль?", "Қалпына келтіру":"Восстановить пароль",
+        "Жаңа құпиясөз":"Новый пароль", "Жаңа құпиясөзді сақтау":"Сохранить новый пароль", "Құпиясөз жаңартылды. Енді кіре аласыз.":"Пароль обновлён. Теперь можно войти.",
+        "Қалпына келтіру сілтемесі жіберілді. Поштаңызды тексеріңіз.":"Ссылка для восстановления отправлена. Проверьте почту.",
+        "Шығу":"Выйти", "БАСҚАРУ ПАНЕЛІ":"ПАНЕЛЬ УПРАВЛЕНИЯ", "Бөлімді таңда":"Выберите раздел",
+        "Басты бет":"Главная", "Анықтау":"Обнаружение", "Қолмен тексеру":"Ручная проверка", "Тірі симуляция":"Живая симуляция",
+        "Модельдер":"Модели", "Деректер зертханасы":"Лаборатория данных", "Жоба жайлы":"О проекте",
+        "CSV файлын таңда":"Выберите CSV-файл", "Оқу мақсатындағы синтетикалық желі ағындары негізінде жұмыс істейтін демонстрация.":"Демонстрация для обучения на синтетических сетевых потоках.",
+        "Талдауды бастау":"Начать анализ", "Жоба туралы":"О проекте", "Құралдың мақсаты":"Назначение инструмента",
+        "Файл көлемі үлкен болғандықтан, талдау үшін":"Файл большой, поэтому для анализа случайно выбрано",
+        "Дайын тест деректерін қолдану":"Использовать тестовые данные", "Нәтижені CSV ретінде жүктеу":"Скачать результат в CSV",
+        "Тексеру":"Проверить", "Аккаунт жасау":"Создать аккаунт", "Құпиясөзді қайталаңыз":"Повторите пароль",
+        "Құпиясөз (кемінде 10 таңба)":"Пароль (не менее 10 символов)", "Қалпына келтіру кодын жіберу":"Отправить код восстановления",
+        "Поштаңызға қалпына келтіру коды жіберіледі. Кодты енгізіп, жаңа құпиясөз орнатыңыз.":"На почту придёт код восстановления. Введите его и задайте новый пароль.",
+        "Email-дегі қалпына келтіру коды":"Код восстановления из письма", "Талдаудағы жол саны":"Строк в анализе", "Баған саны":"Столбцов", "Бос ұяшық саны":"Пустых ячеек", "Қайталанған жол":"Повторяющихся строк",
+        "Бағандар бойынша бос мәндер есебі":"Пустые значения по столбцам", "Сандық бағанды таңдаңыз":"Выберите числовой столбец", "Сандық белгілердің статистикасы":"Статистика числовых признаков",
+        "Талдау режимі немесе класс бағаны":"Режим анализа или столбец класса", "Талдауға алынатын жол":"Строк для анализа", "Қалыпты трафик класы":"Класс обычного трафика",
+        "Кластар бойынша қосылым саны":"Число соединений по классам", "Желі белсенділігінің күйі":"Состояние сетевой активности", "Модель нәтижелері":"Результаты моделей",
+        "Қате болжамдар":"Ошибочные прогнозы", "Класс бойынша бағалау":"Оценка по классам", "Күдікті қосылымдар":"Подозрительные соединения",
+        "Талдау режимі немесе класс бағаны":"Режим анализа или столбец класса", "Салыстыру кестесін жүктеу":"Скачать таблицу сравнения", "Қате болжамдарды жүктеу":"Скачать ошибки прогноза",
+        "Күдікті ағындарды жүктеу":"Скачать подозрительные потоки", "Оқу жобасының прототипі":"Учебный прототип проекта",
+        "Бос мән табылмады.":"Пустых значений не найдено.", "Талдауды бастау":"Начать анализ", "Старт басылғанда тест ағындары секунд сайын келіп, соңғы оқиғалар журналға жазылады.":"После нажатия «Старт» тестовые потоки поступают каждую секунду, последние события попадают в журнал.",
+        "Негізгі белгілерді енгізіп, ағынды тексеріңіз.":"Введите основные признаки и проверьте поток.", "Аномалия шегі":"Порог аномалии", "Шек":"Порог",
+        "CSV · 512 МБ-қа дейін · файл осы талдауға ғана қолданылады.":"CSV · до 512 МБ · файл используется только для этого анализа.", "БАСҚАРУ ПАНЕЛІ":"ПАНЕЛЬ УПРАВЛЕНИЯ",
+        "Модельдерді салыстыру":"Сравнение моделей", "Жоба туралы":"О проекте", "Деректер зертханасы":"Лаборатория данных",
+        "Оқу мақсатындағы синтетикалық желі ағындары негізінде жұмыс істейтін демонстрация.":"Учебная демонстрация на синтетических сетевых потоках.",
+        "Файл мазмұны":"Содержимое файла", "Қайталанған ағындар есепте көрсетіледі, автоматты түрде өшірілмейді: бірдей сипаттамалы желі оқиғалары деректе бірнеше рет кездесуі мүмкін.":"Повторяющиеся потоки показываются в отчёте и не удаляются автоматически: одинаковые сетевые события могут встречаться несколько раз.",
+        "Талдауды бастау":"Начать анализ", "Нәтижені CSV ретінде жүктеу":"Скачать результат в CSV",
+    },
+    "en": {
+        "Қош келдіңіз":"Welcome", "Жалғастыру үшін аккаунтқа кіріңіз немесе жаңасын жасаңыз.":"Sign in or create an account to continue.",
+        "ҚАУІПСІЗ КІРУ":"SECURE SIGN IN", "Кіру":"Sign in", "Тіркелу":"Sign up", "Құпиясөз":"Password",
+        "Электрондық пошта":"Email", "Құпиясөзді ұмыттыңыз ба?":"Forgot password?", "Қалпына келтіру":"Reset password",
+        "Жаңа құпиясөз":"New password", "Жаңа құпиясөзді сақтау":"Save new password", "Құпиясөз жаңартылды. Енді кіре аласыз.":"Password updated. You can now sign in.",
+        "Қалпына келтіру сілтемесі жіберілді. Поштаңызды тексеріңіз.":"A recovery link was sent. Check your email.",
+        "Шығу":"Sign out", "БАСҚАРУ ПАНЕЛІ":"DASHBOARD", "Бөлімді таңда":"Choose a section",
+        "Басты бет":"Home", "Анықтау":"Detection", "Қолмен тексеру":"Manual check", "Тірі симуляция":"Live simulation",
+        "Модельдер":"Models", "Деректер зертханасы":"Data lab", "Жоба жайлы":"About",
+        "CSV файлын таңда":"Choose a CSV file", "Оқу мақсатындағы синтетикалық желі ағындары негізінде жұмыс істейтін демонстрация.":"A learning demo using synthetic network traffic.",
+        "Талдауды бастау":"Start analysis", "Жоба туралы":"About the project", "Құралдың мақсаты":"Tool purpose",
+        "Дайын тест деректерін қолдану":"Use demo test data", "Нәтижені CSV ретінде жүктеу":"Download result as CSV",
+        "Тексеру":"Check", "Аккаунт жасау":"Create account", "Құпиясөзді қайталаңыз":"Confirm password",
+        "Құпиясөз (кемінде 10 таңба)":"Password (at least 10 characters)", "Қалпына келтіру кодын жіберу":"Send recovery code",
+        "Поштаңызға қалпына келтіру коды жіберіледі. Кодты енгізіп, жаңа құпиясөз орнатыңыз.":"A recovery code will be emailed to you. Enter it and choose a new password.",
+        "Email-дегі қалпына келтіру коды":"Recovery code from email", "Талдаудағы жол саны":"Rows analyzed", "Баған саны":"Columns", "Бос ұяшық саны":"Empty cells", "Қайталанған жол":"Duplicate rows",
+        "Бағандар бойынша бос мәндер есебі":"Missing values by column", "Сандық бағанды таңдаңыз":"Choose a numeric column", "Сандық белгілердің статистикасы":"Numeric feature statistics",
+        "Талдау режимі немесе класс бағаны":"Analysis mode or class column", "Талдауға алынатын жол":"Rows to analyze", "Қалыпты трафик класы":"Normal traffic class",
+        "Кластар бойынша қосылым саны":"Connections by class", "Желі белсенділігінің күйі":"Network activity status", "Модель нәтижелері":"Model results",
+        "Қате болжамдар":"Incorrect predictions", "Класс бойынша бағалау":"Evaluation by class", "Күдікті қосылымдар":"Suspicious connections",
+        "Салыстыру кестесін жүктеу":"Download comparison table", "Қате болжамдарды жүктеу":"Download incorrect predictions", "Күдікті ағындарды жүктеу":"Download suspicious flows",
+        "Бос мән табылмады.":"No missing values found.", "Негізгі белгілерді енгізіп, ағынды тексеріңіз.":"Enter the main features to check a flow.", "Аномалия шегі":"Anomaly threshold", "Шек":"Threshold",
+        "CSV · 512 МБ-қа дейін · файл осы талдауға ғана қолданылады.":"CSV · up to 512 MB · used only for this analysis.", "Модельдерді салыстыру":"Compare models", "Деректер зертханасы":"Data lab", "Жоба туралы":"About the project",
+        "Талдауды бастау":"Start analysis", "Файл мазмұны":"File contents",
+        "Қайталанған ағындар есепте көрсетіледі, автоматты түрде өшірілмейді: бірдей сипаттамалы желі оқиғалары деректе бірнеше рет кездесуі мүмкін.":"Duplicate flows appear in the report and are not removed automatically; identical network events can occur more than once.",
+    },
+}
+lang_code = st.session_state.get("language", "kk")
+
+def tr(value):
+    if not isinstance(value, str):
+        return value
+    mapping = LANG_TEXT[lang_code]
+    if value in mapping:
+        return mapping[value]
+    for source, target in mapping.items():
+        value = value.replace(source, target)
+    return value
+
+# Translate static Streamlit copy centrally, including text rendered later in
+# each dashboard section. Data and model values are left intact.
+for _method in ("markdown", "write", "title", "header", "subheader", "caption", "info", "success", "warning", "error", "button", "form_submit_button", "text_input", "selectbox", "slider", "number_input", "file_uploader", "download_button", "metric", "tabs", "expander", "spinner"):
+    _original = getattr(st, _method)
+    def _translated_call(*args, __original=_original, **kwargs):
+        args = tuple(tr(x) if isinstance(x, str) else ([tr(y) for y in x] if isinstance(x, list) and all(isinstance(y, str) for y in x) else x) for x in args)
+        kwargs = {k: (tr(v) if isinstance(v, str) else v) for k, v in kwargs.items()}
+        return __original(*args, **kwargs)
+    setattr(st, _method, _translated_call)
+
 # Nightwatch: голографиялық желі зертханасының визуалды жүйесі.
 st.markdown("""
 <style>
@@ -100,11 +185,15 @@ if "supabase_user" not in st.session_state:
     st.session_state.supabase_user = None
 
 if not st.session_state.supabase_user:
+    chosen_language = st.selectbox("Тіл / Язык / Language", list(LANGS), index=list(LANGS.values()).index(lang_code), key="auth_language")
+    if LANGS[chosen_language] != lang_code:
+        st.session_state.language = LANGS[chosen_language]
+        st.rerun()
     st.markdown("<div class='nw-kicker'>NIGHTWATCH · ҚАУІПСІЗ КІРУ</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Қош келдіңіз</div><div class='nw-sub'>Жалғастыру үшін аккаунтқа кіріңіз немесе жаңасын жасаңыз.</div>", unsafe_allow_html=True)
     if st.session_state.get("auth_notice"):
         st.success(st.session_state.pop("auth_notice"))
-    login_tab, signup_tab = st.tabs(["Кіру", "Тіркелу"])
+    login_tab, signup_tab, recovery_tab = st.tabs(["Кіру", "Тіркелу", "Құпиясөзді ұмыттыңыз ба?"])
     with login_tab:
         with st.form("login_form"):
             login_email = st.text_input("Электрондық пошта", key="login_email")
@@ -149,6 +238,34 @@ if not st.session_state.supabase_user:
                     st.rerun()
                 except Exception:
                     st.error("Аккаунт жасау орындалмады. Бұл пошта тіркелген болуы мүмкін немесе email растамасы күтіліп тұр.")
+    with recovery_tab:
+        st.write("Поштаңызға қалпына келтіру коды жіберіледі. Кодты енгізіп, жаңа құпиясөз орнатыңыз.")
+        with st.form("recovery_request_form"):
+            recovery_email = st.text_input("Электрондық пошта", key="recovery_email")
+            send_recovery = st.form_submit_button("Қалпына келтіру кодын жіберу", type="primary", use_container_width=True)
+        if send_recovery:
+            try:
+                supabase.auth.reset_password_for_email(recovery_email.strip().lower())
+                st.session_state.recovery_sent = True
+                st.success("Егер бұл пошта аккаунтқа тіркелген болса, қалпына келтіру хаты жіберілді.")
+            except Exception:
+                st.error("Хатты жіберу мүмкін болмады. Пошта мекенжайын тексеріп, кейін қайталап көріңіз.")
+        if st.session_state.get("recovery_sent"):
+            with st.form("recovery_finish_form"):
+                recovery_code = st.text_input("Email-дегі қалпына келтіру коды", key="recovery_code")
+                new_password = st.text_input("Жаңа құпиясөз (кемінде 10 таңба)", type="password", key="recovery_new_password")
+                finish_recovery = st.form_submit_button("Жаңа құпиясөзді сақтау", type="primary", use_container_width=True)
+            if finish_recovery:
+                if len(new_password) < 10:
+                    st.error("Құпиясөз кемінде 10 таңбадан тұруы керек.")
+                else:
+                    try:
+                        supabase.auth.verify_otp({"email": st.session_state.get("recovery_email", "").strip().lower(), "token": recovery_code.strip(), "type": "recovery"})
+                        supabase.auth.update_user({"password": new_password})
+                        st.session_state.recovery_sent = False
+                        st.success("Құпиясөз жаңартылды. Енді кіре аласыз.")
+                    except Exception:
+                        st.error("Код жарамсыз немесе мерзімі өткен. Жаңа код сұратыңыз.")
     st.stop()
 
 @st.cache_data(show_spinner=False)
@@ -209,6 +326,10 @@ def style_fig(fig, height=270):
     return fig
 
 with st.sidebar:
+    chosen_language = st.selectbox("Тіл / Язык / Language", list(LANGS), index=list(LANGS.values()).index(lang_code), key="app_language")
+    if LANGS[chosen_language] != lang_code:
+        st.session_state.language = LANGS[chosen_language]
+        st.rerun()
     st.markdown("<div style='display:flex;align-items:center;gap:10px;margin:8px 2px 28px'><div style='background:linear-gradient(135deg,#ff62c7,#9462f6);border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:white;font-size:20px'>◈</div><div><b style='font-size:16px;letter-spacing:1px'>NIGHTWATCH</b><br><span style='font-size:10px;letter-spacing:1px;color:#9e85ac'>ЖЕЛІ ҚАУІПСІЗДІГІ</span></div></div>", unsafe_allow_html=True)
     st.caption(f"Аккаунт: {st.session_state.supabase_user['email']}")
     if st.button("Шығу", use_container_width=True):
@@ -222,7 +343,9 @@ with st.sidebar:
             st.session_state.supabase_user = None
         st.rerun()
     st.caption("БАСҚАРУ ПАНЕЛІ")
-    page = st.radio("Бөлімді таңда", ["Басты бет", "Анықтау", "Қолмен тексеру", "Тірі симуляция", "Модельдер", "Деректер зертханасы", "Жоба жайлы"], label_visibility="collapsed", key="nav_page")
+    page_ids = ["Басты бет", "Анықтау", "Қолмен тексеру", "Тірі симуляция", "Модельдер", "Деректер зертханасы", "Жоба жайлы"]
+    selected_page = st.radio("Бөлімді таңда", page_ids, format_func=tr, label_visibility="collapsed", key="nav_page")
+    page = selected_page
     st.markdown("**📂 Трафик файлы**")
     uploaded = st.file_uploader("CSV файлын таңда", type=["csv"], help="CIC-IDS2017 сияқты желілік ағын деректерінің CSV файлы", label_visibility="collapsed", key="traffic_csv")
     st.caption("CSV · 512 МБ-қа дейін · файл осы талдауға ғана қолданылады.")
