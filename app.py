@@ -19,6 +19,7 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              roc_curve, roc_auc_score)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
+from database import authenticate, create_user, initialize_database, validate_signup
 
 st.set_page_config(page_title="Nightwatch | Желі қауіпсіздігі", page_icon="◈", layout="wide")
 
@@ -80,6 +81,51 @@ footer{visibility:hidden}
 </style>
 """, unsafe_allow_html=True)
 
+# The SQLite file stores password hashes only. A session remains signed in until logout
+# or the Streamlit session ends.
+try:
+    initialize_database()
+except Exception as exc:
+    st.error(f"Дерекқорды ашу мүмкін болмады: {exc}")
+    st.stop()
+
+if "authenticated_email" not in st.session_state:
+    st.session_state.authenticated_email = None
+
+if not st.session_state.authenticated_email:
+    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ҚАУІПСІЗ КІРУ</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-title'>Қош келдіңіз</div><div class='nw-sub'>Жалғастыру үшін аккаунтқа кіріңіз немесе жаңасын жасаңыз.</div>", unsafe_allow_html=True)
+    if st.session_state.get("auth_notice"):
+        st.success(st.session_state.pop("auth_notice"))
+    login_tab, signup_tab = st.tabs(["Кіру", "Тіркелу"])
+    with login_tab:
+        with st.form("login_form"):
+            login_email = st.text_input("Электрондық пошта", key="login_email")
+            login_password = st.text_input("Құпиясөз", type="password", key="login_password")
+            login_submit = st.form_submit_button("Кіру", type="primary", use_container_width=True)
+        if login_submit:
+            account = authenticate(login_email, login_password)
+            if account:
+                st.session_state.authenticated_email = account
+                st.rerun()
+            st.error("Пошта немесе құпиясөз қате.")
+    with signup_tab:
+        with st.form("signup_form"):
+            signup_email = st.text_input("Электрондық пошта", key="signup_email")
+            signup_password = st.text_input("Құпиясөз (кемінде 10 таңба)", type="password", key="signup_password")
+            signup_confirm = st.text_input("Құпиясөзді қайталаңыз", type="password", key="signup_confirm")
+            signup_submit = st.form_submit_button("Аккаунт жасау", type="primary", use_container_width=True)
+        if signup_submit:
+            error = validate_signup(signup_email, signup_password, signup_confirm)
+            if error:
+                st.error(error)
+            elif not create_user(signup_email, signup_password):
+                st.error("Бұл пошта бұрын тіркелген. Кіру бөлімін қолданыңыз.")
+            else:
+                st.session_state.auth_notice = "Аккаунт жасалды. Енді жүйеге кіріңіз."
+                st.rerun()
+    st.stop()
+
 @st.cache_data(show_spinner=False)
 def make_demo_data(n: int = 1800) -> pd.DataFrame:
     """Create clearly labelled synthetic flows so the app works before a CSV is uploaded."""
@@ -139,6 +185,10 @@ def style_fig(fig, height=270):
 
 with st.sidebar:
     st.markdown("<div style='display:flex;align-items:center;gap:10px;margin:8px 2px 28px'><div style='background:linear-gradient(135deg,#ff62c7,#9462f6);border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:white;font-size:20px'>◈</div><div><b style='font-size:16px;letter-spacing:1px'>NIGHTWATCH</b><br><span style='font-size:10px;letter-spacing:1px;color:#9e85ac'>ЖЕЛІ ҚАУІПСІЗДІГІ</span></div></div>", unsafe_allow_html=True)
+    st.caption(f"Аккаунт: {st.session_state.authenticated_email}")
+    if st.button("Шығу", use_container_width=True):
+        st.session_state.authenticated_email = None
+        st.rerun()
     st.caption("БАСҚАРУ ПАНЕЛІ")
     page = st.radio("Бөлімді таңда", ["Басты бет", "Анықтау", "Қолмен тексеру", "Тірі симуляция", "Модельдер", "Деректер зертханасы", "Жоба жайлы"], label_visibility="collapsed", key="nav_page")
     st.markdown("**📂 Трафик файлы**")
