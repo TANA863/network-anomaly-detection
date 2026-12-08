@@ -19,7 +19,7 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              roc_curve, roc_auc_score)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from database import authenticate, create_user, initialize_database, validate_signup
+from supabase_auth import create_supabase_client, get_supabase_config, log_activity, validate_signup
 
 st.set_page_config(page_title="Nightwatch | Желі қауіпсіздігі", page_icon="◈", layout="wide")
 
@@ -81,18 +81,25 @@ footer{visibility:hidden}
 </style>
 """, unsafe_allow_html=True)
 
-# The SQLite file stores password hashes only. A session remains signed in until logout
-# or the Streamlit session ends.
-try:
-    initialize_database()
-except Exception as exc:
-    st.error(f"Дерекқорды ашу мүмкін болмады: {exc}")
+# Supabase Auth owns account credentials; this app never stores raw passwords.
+supabase_config = get_supabase_config()
+if not supabase_config:
+    st.error("Supabase параметрлері табылмады. `.streamlit/secrets.toml` файлына жоба URL-і мен publishable key мәндерін енгізіңіз.")
+    st.code('[supabase]\nurl = "https://YOUR_PROJECT.supabase.co"\npublishable_key = "sb_publishable_..."', language="toml")
     st.stop()
 
-if "authenticated_email" not in st.session_state:
-    st.session_state.authenticated_email = None
+try:
+    if "supabase_client" not in st.session_state:
+        st.session_state.supabase_client = create_supabase_client(*supabase_config)
+    supabase = st.session_state.supabase_client
+except Exception as exc:
+    st.error(f"Supabase-пен байланыс орнатылмады: {exc}")
+    st.stop()
 
-if not st.session_state.authenticated_email:
+if "supabase_user" not in st.session_state:
+    st.session_state.supabase_user = None
+
+if not st.session_state.supabase_user:
     st.markdown("<div class='nw-kicker'>NIGHTWATCH · ҚАУІПСІЗ КІРУ</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Қош келдіңіз</div><div class='nw-sub'>Жалғастыру үшін аккаунтқа кіріңіз немесе жаңасын жасаңыз.</div>", unsafe_allow_html=True)
     if st.session_state.get("auth_notice"):
@@ -104,11 +111,20 @@ if not st.session_state.authenticated_email:
             login_password = st.text_input("Құпиясөз", type="password", key="login_password")
             login_submit = st.form_submit_button("Кіру", type="primary", use_container_width=True)
         if login_submit:
-            account = authenticate(login_email, login_password)
-            if account:
-                st.session_state.authenticated_email = account
-                st.rerun()
-            st.error("Пошта немесе құпиясөз қате.")
+            try:
+                response = supabase.auth.sign_in_with_password({"email": login_email.strip().lower(), "password": login_password})
+                user = response.user
+                if user is None:
+                    st.error("Пошта немесе құпиясөз қате.")
+                else:
+                    st.session_state.supabase_user = {"id": user.id, "email": user.email}
+                    try:
+                        log_activity(supabase, "login")
+                    except Exception:
+                        st.warning("Жүйеге кірдіңіз, бірақ кіру журналын жазу мүмкін болмады. `supabase_schema.sql` SQL Editor-де орындалғанын тексеріңіз.")
+                    st.rerun()
+            except Exception:
+                st.error("Кіру орындалмады. Пошта мен құпиясөзді тексеріңіз немесе электрондық поштаңызды растаңыз.")
     with signup_tab:
         with st.form("signup_form"):
             signup_email = st.text_input("Электрондық пошта", key="signup_email")
@@ -119,11 +135,20 @@ if not st.session_state.authenticated_email:
             error = validate_signup(signup_email, signup_password, signup_confirm)
             if error:
                 st.error(error)
-            elif not create_user(signup_email, signup_password):
-                st.error("Бұл пошта бұрын тіркелген. Кіру бөлімін қолданыңыз.")
             else:
-                st.session_state.auth_notice = "Аккаунт жасалды. Енді жүйеге кіріңіз."
-                st.rerun()
+                try:
+                    response = supabase.auth.sign_up({"email": signup_email.strip().lower(), "password": signup_password})
+                    if response.session and response.user:
+                        st.session_state.supabase_user = {"id": response.user.id, "email": response.user.email}
+                        try:
+                            log_activity(supabase, "login")
+                        except Exception:
+                            pass
+                        st.rerun()
+                    st.session_state.auth_notice = "Аккаунт жасалды. Электрондық поштаға келген сілтемемен оны растаңыз, содан кейін кіріңіз."
+                    st.rerun()
+                except Exception:
+                    st.error("Аккаунт жасау орындалмады. Бұл пошта тіркелген болуы мүмкін немесе email растамасы күтіліп тұр.")
     st.stop()
 
 @st.cache_data(show_spinner=False)
@@ -185,9 +210,16 @@ def style_fig(fig, height=270):
 
 with st.sidebar:
     st.markdown("<div style='display:flex;align-items:center;gap:10px;margin:8px 2px 28px'><div style='background:linear-gradient(135deg,#ff62c7,#9462f6);border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:white;font-size:20px'>◈</div><div><b style='font-size:16px;letter-spacing:1px'>NIGHTWATCH</b><br><span style='font-size:10px;letter-spacing:1px;color:#9e85ac'>ЖЕЛІ ҚАУІПСІЗДІГІ</span></div></div>", unsafe_allow_html=True)
-    st.caption(f"Аккаунт: {st.session_state.authenticated_email}")
+    st.caption(f"Аккаунт: {st.session_state.supabase_user['email']}")
     if st.button("Шығу", use_container_width=True):
-        st.session_state.authenticated_email = None
+        try:
+            log_activity(supabase, "logout")
+        except Exception:
+            pass
+        try:
+            supabase.auth.sign_out()
+        finally:
+            st.session_state.supabase_user = None
         st.rerun()
     st.caption("БАСҚАРУ ПАНЕЛІ")
     page = st.radio("Бөлімді таңда", ["Басты бет", "Анықтау", "Қолмен тексеру", "Тірі симуляция", "Модельдер", "Деректер зертханасы", "Жоба жайлы"], label_visibility="collapsed", key="nav_page")
