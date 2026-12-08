@@ -83,7 +83,7 @@ Supabase жобасын осы аккаунтта құру тегін жоспа
 
 ```text
 app.py                     # Streamlit интерфейсі, Supabase Auth, EDA және ML ағыны
-supabase_auth.py           # Supabase клиенті, email кіруі және журнал оқиғалары
+nightwatch_supabase.py     # Supabase клиенті, email кіруі және журнал оқиғалары
 supabase_schema.sql        # Supabase activity_events кестесі мен қауіпсіздік саясаты
 assets/orbit-hero.svg      # Сөзсіз, желі планетасын бейнелейтін SVG иллюстрациясы
 .streamlit/config.toml     # Streamlit сервер және жүктеу шегі

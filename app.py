@@ -19,7 +19,7 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              roc_curve, roc_auc_score)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from supabase_auth import create_supabase_client, get_supabase_config, log_activity, validate_signup
+from nightwatch_supabase import create_supabase_client, get_supabase_config, log_activity, validate_signup
 
 st.set_page_config(page_title="Nightwatch | Желі қауіпсіздігі", page_icon="◈", layout="wide")
 
