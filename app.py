@@ -146,7 +146,7 @@ hr{border-color:var(--line)}
 .nw-sub{color:#aab6d2;margin-top:5px;font-size:14px}
 .nw-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(112,234,255,.24);background:rgba(18,33,52,.64);border-radius:30px;padding:7px 12px;color:#bfefff;font:11px Consolas,monospace;letter-spacing:.04em}
 .nw-note{color:#96a4c2;font-size:12px;line-height:1.65}
-.nw-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:22px;min-height:330px;margin:18px 0 28px;padding:30px 34px;border:1px solid rgba(153,179,255,.2);border-radius:26px;background:radial-gradient(ellipse at 78% 48%,rgba(72,154,196,.16),transparent 38%),linear-gradient(115deg,rgba(18,27,50,.97),rgba(13,18,36,.94) 58%,rgba(30,23,57,.9));box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
+.nw-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:22px;min-height:355px;margin:18px 0 28px;padding:30px 34px;border:1px solid rgba(153,179,255,.2);border-radius:26px;background:radial-gradient(ellipse at 78% 48%,rgba(72,154,196,.16),transparent 38%),radial-gradient(ellipse at 9% 3%,rgba(244,182,112,.10),transparent 35%),linear-gradient(115deg,rgba(18,27,50,.97),rgba(13,18,36,.94) 58%,rgba(30,23,57,.9));box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
 .nw-hero:before{content:"";position:absolute;inset:-50%;z-index:-1;background:repeating-radial-gradient(ellipse at 73% 54%,transparent 0 62px,rgba(112,234,255,.055) 63px 64px,transparent 65px 102px);transform:rotate(-17deg);animation:nw-drift 34s linear infinite}
 .nw-hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(112,234,255,.65),rgba(165,139,255,.5),transparent)}
 .nw-hero-copy{position:relative;z-index:2;max-width:590px}
@@ -155,6 +155,10 @@ hr{border-color:var(--line)}
 .nw-hero-title{margin:24px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(36px,4.4vw,62px);line-height:.98;letter-spacing:-2px;color:#f3f5ff}
 .nw-hero-title span{display:block;background:linear-gradient(95deg,#8aeaff 4%,#b3a4ff 48%,#f2a4ec 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nw-hero-description{max-width:470px;color:#aab8d5;font-size:14px;line-height:1.75}
+.nw-hero-actions{display:flex;align-items:center;gap:16px;margin-top:19px}
+.nw-hero-primary{display:inline-flex;align-items:center;gap:16px;padding:10px 15px;border:1px solid rgba(255,224,173,.48);border-radius:999px;background:linear-gradient(110deg,#f4d5a0,#fff0d2);box-shadow:0 8px 24px rgba(244,193,116,.18);color:#1a1b2b!important;font-size:11px;font-weight:750;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+.nw-hero-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(244,193,116,.28)}
+.nw-hero-secondary{color:#9daac8;font:10px Consolas,monospace;letter-spacing:1px}
 .nw-hero-stats{display:flex;gap:26px;margin-top:24px;padding-top:17px;border-top:1px solid rgba(157,179,255,.14)}
 .nw-hero-stat strong{display:block;color:#f2f5ff;font:700 22px Consolas,monospace}
 .nw-hero-stat span{display:block;margin-top:4px;color:#8292b4;font:9px Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
@@ -163,10 +167,61 @@ hr{border-color:var(--line)}
 .nw-hero-visual:after{width:min(30vw,330px);border-color:rgba(245,141,224,.28);transform:rotate(25deg) scaleY(.42);animation-direction:reverse;animation-duration:28s}
 .nw-hero-art{position:relative;z-index:1;width:min(100%,470px);height:auto;max-height:300px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 12px 34px rgba(94,208,255,.18));mix-blend-mode:screen}
 .nw-hero-tag{position:absolute;right:18px;bottom:9px;color:#8ea4c8;font:9px Consolas,monospace;letter-spacing:1.4px}
+.nw-home-nav{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin:2px 4px 12px;color:#9eaaca;font-size:11px;letter-spacing:.05em}
+.nw-home-nav a{color:#b9c5e1;text-decoration:none;transition:color .2s ease}
+.nw-home-nav a:hover{color:#ffe0a3}
+.nw-home-nav .nw-nav-brand{margin-right:auto;color:#eef3ff;font-weight:750;letter-spacing:.18em}
+.nw-home-nav .nw-nav-pill{padding:8px 14px;border:1px solid rgba(255,218,157,.3);border-radius:999px;background:rgba(255,211,142,.07);color:#ffe2ad}
+.nw-section-kicker{margin:4px 0 6px;color:#f4cf92;font:10px Consolas,monospace;letter-spacing:1.8px;text-transform:uppercase}
+.nw-section-title{margin:0 0 16px;color:#f4f5ff;font:700 25px Georgia,'Times New Roman',serif;letter-spacing:-.5px}
+.nw-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.nw-service-card{position:relative;overflow:hidden;min-height:155px;padding:17px 16px;border:1px solid rgba(172,187,235,.2);border-radius:18px;background:linear-gradient(145deg,rgba(31,39,67,.78),rgba(16,21,40,.8));box-shadow:0 12px 30px rgba(0,0,0,.16);backdrop-filter:blur(14px);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.nw-service-card:before{content:"";position:absolute;inset:0 auto auto 0;width:90px;height:1px;background:linear-gradient(90deg,#ffd99b,transparent);opacity:.8}
+.nw-service-card:hover{transform:translateY(-3px);border-color:rgba(255,217,155,.42);box-shadow:0 18px 36px rgba(0,0,0,.25)}
+.nw-service-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;border:1px solid rgba(255,219,164,.24);border-radius:11px;background:linear-gradient(145deg,rgba(255,220,166,.16),rgba(112,234,255,.08));color:#ffe2ad;font-size:16px}
+.nw-service-title{margin:0 0 5px;color:#f0f3ff;font-size:13px;font-weight:700}
+.nw-service-copy{margin:0;color:#a1aecb;font-size:10px;line-height:1.55}
+.nw-home-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:6px 0 24px;padding:16px 19px;border:1px solid rgba(255,218,157,.18);border-radius:18px;background:radial-gradient(ellipse at 100% 0,rgba(245,171,105,.12),transparent 44%),linear-gradient(105deg,rgba(28,34,57,.86),rgba(17,22,41,.83));}
+.nw-home-cta strong{display:block;color:#f6f4ff;font:700 17px Georgia,'Times New Roman',serif}
+.nw-home-cta span{display:block;margin-top:4px;color:#a3afcb;font-size:11px}
+.nw-home-cta .nw-cta-note{color:#ffdfaa;font:10px Consolas,monospace;letter-spacing:1px;white-space:nowrap}
+.nw-home-nav{padding:12px 16px;border:1px solid rgba(157,179,255,.15);border-radius:16px;background:rgba(13,18,35,.68);backdrop-filter:blur(16px)}
+.nw-hero{min-height:440px;margin:16px 0 42px;padding:42px 46px;border-radius:30px}
+.nw-hero-copy{max-width:620px}
+.nw-hero-title{font-size:clamp(44px,5.2vw,72px);line-height:.94;letter-spacing:-2.8px}
+.nw-hero-description{font-size:15px;max-width:510px}
+.nw-hero-primary{padding:12px 18px;border-radius:999px}
+.nw-hero-visual{min-height:345px}
+.nw-hero-art{max-height:370px;width:min(100%,510px)}
+.nw-section-kicker{margin-top:38px;font-size:10px}
+.nw-section-title{font-size:30px;margin-bottom:20px}
+.nw-services{gap:14px;margin:16px 0 26px}
+.nw-service-card{min-height:185px;padding:20px;border-radius:20px}
+.nw-service-icon{width:44px;height:44px;border-radius:14px;font-size:19px}
+.nw-service-title{font-size:15px}
+.nw-service-copy{font-size:12px;line-height:1.65}
+.nw-proof-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 46px;padding:18px 12px;border:1px solid rgba(255,218,157,.2);border-radius:20px;background:linear-gradient(100deg,rgba(22,29,51,.9),rgba(35,26,55,.82));box-shadow:0 16px 40px rgba(0,0,0,.2)}
+.nw-proof-item{padding:4px 20px;border-right:1px solid rgba(176,188,226,.14)}
+.nw-proof-item:last-child{border:0}
+.nw-proof-item strong{display:block;color:#f4f5ff;font:700 25px Georgia,'Times New Roman',serif}
+.nw-proof-item span{display:block;margin-top:5px;color:#9eaccb;font-size:11px}
+.nw-feature-card{position:relative;overflow:hidden;min-height:200px;padding:20px;border:1px solid rgba(172,187,235,.19);border-radius:20px;background:linear-gradient(145deg,rgba(29,37,63,.9),rgba(14,20,38,.88));box-shadow:0 14px 34px rgba(0,0,0,.16);backdrop-filter:blur(14px)}
+.nw-feature-card:after{content:"";position:absolute;inset:auto -20px -44px auto;width:130px;height:130px;border:1px solid rgba(112,234,255,.14);border-radius:50%;box-shadow:0 0 0 14px rgba(112,234,255,.025),0 0 0 29px rgba(165,139,255,.025)}
+.nw-feature-index{color:#ffdfa5;font:10px Consolas,monospace;letter-spacing:1.5px}
+.nw-feature-card h3{margin:16px 0 8px;color:#f2f4ff;font:700 20px Georgia,'Times New Roman',serif}
+.nw-feature-card p{max-width:290px;min-height:56px;margin:0;color:#a4b0cd;font-size:12px;line-height:1.65}
+.nw-feature-visual{height:34px;margin-top:16px;display:flex;align-items:flex-end;gap:6px}
+.nw-feature-visual i{display:block;width:11px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#80eaff,#8d7cff);box-shadow:0 0 14px rgba(112,234,255,.2)}
+.nw-feature-visual i:nth-child(1){height:13px}.nw-feature-visual i:nth-child(2){height:24px}.nw-feature-visual i:nth-child(3){height:18px}.nw-feature-visual i:nth-child(4){height:30px}.nw-feature-visual i:nth-child(5){height:21px}.nw-feature-visual i:nth-child(6){height:34px}
+.nw-feature-label{margin-left:8px;color:#8494b5;font:9px Consolas,monospace;letter-spacing:1px}
+.nw-home-cta{margin:28px 0 44px;padding:23px 26px;border-radius:20px}
+.nw-home-cta strong{font-size:20px}
+.nw-home-cta span{font-size:12px}
 @keyframes nw-pulse{50%{opacity:.45;box-shadow:0 0 5px #69f4cf}}
 @keyframes nw-orbit{to{rotate:360deg}}
 @keyframes nw-drift{to{transform:rotate(343deg)}}
-@media(max-width:850px){.nw-hero{grid-template-columns:1fr;padding:25px;gap:8px}.nw-hero-visual{min-height:220px}.nw-hero-art{max-height:230px}.nw-hero-title{font-size:42px}.nw-hero-stats{gap:18px}}
+@media(max-width:850px){.nw-hero{grid-template-columns:1fr;padding:25px;gap:8px;min-height:0}.nw-hero-visual{min-height:220px}.nw-hero-art{max-height:270px}.nw-hero-title{font-size:42px}.nw-hero-stats{gap:18px}.nw-services{grid-template-columns:repeat(2,minmax(0,1fr))}.nw-home-nav{gap:12px;flex-wrap:wrap}.nw-proof-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}.nw-proof-item:nth-child(2){border:0}}
+@media(max-width:520px){.nw-services{grid-template-columns:1fr}.nw-home-cta{align-items:flex-start;flex-direction:column}.nw-home-nav a:not(.nw-nav-brand):not(.nw-nav-pill){display:none}.nw-proof-strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:15px 8px}.nw-proof-item{padding:4px 12px}.nw-proof-item strong{font-size:21px}.nw-feature-card{min-height:180px}}
 @media(prefers-reduced-motion:reduce){.nw-hero:before,.nw-live-dot,.nw-hero-visual:before,.nw-hero-visual:after{animation:none}}
 footer{visibility:hidden}
 </style>
@@ -330,6 +385,10 @@ def style_fig(fig, height=270):
     fig.update_xaxes(gridcolor="rgba(168,187,230,.12)", zerolinecolor="rgba(168,187,230,.12)", color="#aebbd8")
     fig.update_yaxes(gridcolor="rgba(168,187,230,.12)", zerolinecolor="rgba(168,187,230,.12)", color="#aebbd8")
     return fig
+
+def go_to_page(target):
+    """Navigate from a home-page service card using the existing sidebar radio."""
+    st.session_state["nav_page"] = target
 
 with st.sidebar:
     chosen_language = st.selectbox("Тіл / Язык / Language", list(LANGS), index=list(LANGS.values()).index(lang_code), key="app_language")
@@ -600,23 +659,67 @@ if page == "Деректер зертханасы":
 
 if page == "Басты бет":
     st.markdown(f"""
+    <nav class="nw-home-nav" aria-label="Басты бет навигациясы">
+      <a class="nw-nav-brand" href="#nw-top">◈ NIGHTWATCH</a>
+      <a href="#nw-services">Қызметтер</a>
+      <a href="#nw-projects">Зерттеу бөлімдері</a>
+      <a href="#nw-about">Жоба туралы</a>
+      <a class="nw-nav-pill" href="#nw-overview">Талдауды бастау ↗</a>
+    </nav>
+    <div id="nw-top"></div>
     <section class="nw-hero">
       <div class="nw-hero-copy">
-        <div class="nw-hero-kicker"><span class="nw-live-dot"></span> Желі радары · Жүйе дайын</div>
-        <div class="nw-hero-title">Желің қауіпсіз бе?<br><span>Тексеріп көр</span></div>
-        <div class="nw-hero-description">Nightwatch желілік ағындарды талдап, қалыпты үлгіден ауытқыған белсенділікті көрсетеді. Демо режимінде белгіленген синтетикалық ағындар қолданылады; CSV жүктесеңіз, оның кластарын және белгілерін зерттей аласыз. Нәтиже оқу мен бастапқы талдауға арналған.</div>
+        <div class="nw-hero-kicker"><span class="nw-live-dot"></span> NIGHTWATCH · ЖЕЛІ ҚАУІПСІЗДІГІ ЗЕРТХАНАСЫ</div>
+        <div class="nw-hero-title">Желі трафигін<br><span>жаңа қырынан зертте.</span></div>
+        <div class="nw-hero-description">Әр қосылымның өз ізі бар. Деректерді зерттеп, машиналық оқыту модельдерін салыстырып, күмәнді ағындарды интерактивті панельден талдаңыз.</div>
+        <div class="nw-hero-actions"><a class="nw-hero-primary" href="#nw-overview">Зерттеуді бастау <span>↗</span></a><span class="nw-hero-secondary">ДЕРЕК · МОДЕЛЬ · ТАЛДАУ</span></div>
         <div class="nw-hero-stats">
-          <div class="nw-hero-stat"><strong>{len(df):,}</strong><span>ағын бақылауда</span></div>
-          <div class="nw-hero-stat"><strong>{df.shape[1]:02d}</strong><span>дерек бағаны</span></div>
-          <div class="nw-hero-stat"><strong>04</strong><span>талдау моделі</span></div>
+          <div class="nw-hero-stat"><strong>01</strong><span>CSV дерек көзі</span></div>
+          <div class="nw-hero-stat"><strong>03</strong><span>салыстырмалы модель</span></div>
+          <div class="nw-hero-stat"><strong>∞</strong><span>зерттеу мүмкіндігі</span></div>
         </div>
       </div>
       <div class="nw-hero-visual">
         <img class="nw-hero-art" alt="Голографиялық планетадағы желі ағындары" src="data:image/svg+xml;base64,{hero_b64}">
-        <div class="nw-hero-tag">N/W · АҒЫН РАДАРЫ · 01</div>
+        <div class="nw-hero-tag">N/W · ЖЕЛІ АҒЫНДАРЫ · 01</div>
       </div>
     </section>
+    <div id="nw-services"></div>
     """, unsafe_allow_html=True)
+    st.markdown("<div class='nw-section-kicker'>БІР ПАНЕЛЬДЕГІ ҚҰРАЛДАР</div><h2 class='nw-section-title'>Трафикті толық зерттеуге арналған мүмкіндіктер</h2>", unsafe_allow_html=True)
+    service_cols = st.columns(4, gap="small")
+    service_cards = [
+        ("◌", "Деректерді зерттеу", "CSV сапасын, бос мәндерді, белгілер мен кластарды EDA арқылы шолу.", "Деректер зертханасы"),
+        ("✳", "ML модельдері", "Random Forest пен Gradient Boosting нәтижелерін салыстырып бағалау.", "Модельдер"),
+        ("⌁", "Аномалияны табу", "Күмәнді ағындарды белгілеп, ықтималдығы мен белгілерін тексеру.", "Анықтау"),
+        ("◎", "Қолмен тексеру", "Бір желілік ағынның параметрлерін енгізіп, модельдің жауабын көру.", "Қолмен тексеру"),
+    ]
+    for col, (icon, title, copy, target) in zip(service_cols, service_cards):
+        with col:
+            st.markdown(f"<article class='nw-service-card'><div class='nw-service-icon'>{icon}</div><h3 class='nw-service-title'>{title}</h3><p class='nw-service-copy'>{copy}</p></article>", unsafe_allow_html=True)
+            st.button(f"{title} →", key=f"home_go_{target}", use_container_width=True, on_click=go_to_page, args=(target,))
+    st.markdown(f"""
+    <div class="nw-proof-strip" aria-label="Жоба көрсеткіштері">
+      <div class="nw-proof-item"><strong>{len(df):,}</strong><span>қазір талдаудағы ағын</span></div>
+      <div class="nw-proof-item"><strong>{df.shape[1]:02d}</strong><span>дерек белгісі</span></div>
+      <div class="nw-proof-item"><strong>03</strong><span>жіктеу моделі</span></div>
+      <div class="nw-proof-item"><strong>02</strong><span>анықтау тәсілі</span></div>
+    </div>
+    <div id="nw-projects"></div>
+    <div class="nw-section-kicker">ЖОБАНЫҢ ЗЕРТТЕУ БӨЛІМДЕРІ</div>
+    <h2 class="nw-section-title">Бір дерек. Үш түрлі талдау бағыты.</h2>
+    """, unsafe_allow_html=True)
+    feature_cols = st.columns(3, gap="medium")
+    features = [
+        ("01 / EDA", "Дерек картасы", "Баған, класс, бос мән және желі белгілерінің үлестірімін бір жерден зерттеңіз.", "Деректер зертханасы"),
+        ("02 / MACHINE LEARNING", "Модельдер жарысы", "Бастапқы үлгіні Random Forest және Gradient Boosting нәтижелерімен салыстырыңыз.", "Модельдер"),
+        ("03 / ANOMALY RADAR", "Ағын радары", "Белгіленген деректе классты болжаңыз немесе белгісіз ағыннан аномалияға ұқсасын табыңыз.", "Анықтау"),
+    ]
+    for col, (index, title, copy, target) in zip(feature_cols, features):
+        with col:
+            st.markdown(f"<article class='nw-feature-card'><div class='nw-feature-index'>{index}</div><h3>{title}</h3><p>{copy}</p><div class='nw-feature-visual'>{''.join('<i></i>' for _ in range(6))}<span class='nw-feature-label'>FLOW SIGNAL</span></div></article>", unsafe_allow_html=True)
+            st.button("Бөлімді ашу ↗", key=f"home_feature_{target}", use_container_width=True, on_click=go_to_page, args=(target,))
+    st.markdown("<section class='nw-home-cta' id='nw-about'><div><strong>Көрсеткіштерді қараңыз. Үлгілерді салыстырыңыз. Қорытындыны өзіңіз тексеріңіз.</strong><span>Демо дерекпен бірден бастаңыз немесе сол жақ панельден желілік ағын CSV файлын жүктеңіз.</span></div><div class='nw-cta-note'>ЗЕРТТЕ · САЛЫСТЫР · ТЕКСЕР</div></section><div id='nw-overview'></div>", unsafe_allow_html=True)
 
 # Main overview
 numeric = df.select_dtypes(include=np.number).replace([np.inf, -np.inf], np.nan)
