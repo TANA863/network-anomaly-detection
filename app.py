@@ -19,7 +19,9 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              roc_curve, roc_auc_score)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from nightwatch_supabase import create_supabase_client, get_supabase_config, log_activity, validate_signup
+from nightwatch_sqlite import (authenticate, create_user, delete_upload, log_activity,
+                               admin_snapshot, fetch_upload, set_blocked, store_upload,
+                               validate_signup)
 
 st.set_page_config(page_title="Nightwatch | Желі қауіпсіздігі", page_icon="◈", layout="wide")
 
@@ -117,80 +119,65 @@ for _method in ("markdown", "write", "title", "header", "subheader", "caption", 
 # Nightwatch: голографиялық желі зертханасының визуалды жүйесі.
 st.markdown("""
 <style>
-:root{--ink:#eff4ff;--muted:#9aa7c6;--line:rgba(157,179,255,.16);--panel:rgba(17,23,43,.76);--cyan:#70eaff;--violet:#a58bff;--pink:#f58de0}
-html,body,[class*="css"]{font-family:'Segoe UI',Arial,sans-serif}
-.stApp{background:radial-gradient(ellipse at 78% 4%,rgba(86,77,193,.28),transparent 28%),radial-gradient(ellipse at 16% 36%,rgba(38,139,176,.13),transparent 30%),#080b16;color:var(--ink)}
+:root{--ink:#18233f;--muted:#687592;--line:#e4e9f5;--panel:rgba(255,255,255,.78);--cyan:#168fce;--violet:#7755d9;--pink:#db72c6}
+html,body,[class*="css"]{font-family:'Segoe UI',Arial,sans-serif;color:var(--ink)}
+.stApp{background:radial-gradient(ellipse at 78% 7%,rgba(177,153,255,.28),transparent 27%),radial-gradient(ellipse at 20% 20%,rgba(116,211,244,.27),transparent 29%),linear-gradient(180deg,#f6f8ff,#f1f5ff 56%,#fff8fd);color:var(--ink)}
 .block-container{padding-top:1.1rem;padding-bottom:3rem;max-width:1500px}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(13,19,37,.98),rgba(8,12,25,.98));border-right:1px solid var(--line)}
-[data-testid="stSidebar"] *{color:#d9e2fb}
-[data-testid="stSidebar"] [data-testid="stRadio"] label{border:1px solid transparent;border-radius:10px;padding:7px 10px;transition:.2s ease}
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:rgba(117,143,255,.1);border-color:var(--line)}
-[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(25,33,58,.88),rgba(12,18,34,.92));border:1px solid var(--line);padding:18px 20px;border-radius:18px;box-shadow:0 14px 38px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
-[data-testid="stMetricLabel"]{color:#9cabc9!important;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
-[data-testid="stMetricValue"]{color:#f5f7ff!important;font-weight:700}
-[data-testid="stFileUploader"]{background:rgba(17,24,44,.68);border:1px dashed rgba(112,234,255,.48);border-radius:16px;padding:12px}
-[data-testid="stFileUploaderDropzone"]{background:rgba(14,20,39,.78);border-color:rgba(112,234,255,.32)}
-[data-testid="stFileUploaderDropzone"] *{color:#c6d1ed!important}
-.stButton>button,[data-testid="stDownloadButton"] button{background:linear-gradient(105deg,#397fbc,#7454cd 58%,#bd5eb8);border:1px solid rgba(180,201,255,.25);color:#fff;border-radius:11px;font-weight:700;padding:.58rem 1.1rem;box-shadow:0 6px 24px rgba(99,92,218,.2);transition:.2s ease}
-.stButton>button:hover,[data-testid="stDownloadButton"] button:hover{border-color:rgba(112,234,255,.7);filter:brightness(1.12);transform:translateY(-1px)}
-[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(16,22,41,.65)}
-[data-testid="stAlert"]{border-radius:13px;background:rgba(21,28,49,.85)}
-[data-testid="stExpander"]{background:rgba(17,24,44,.64);border:1px solid var(--line);border-radius:15px;overflow:hidden}
-[data-testid="stExpander"] summary,[data-testid="stExpander"] summary p{background:transparent!important;color:#e2eaff!important}
-[data-testid="stSelectbox"] div[data-baseweb="select"]>div{background:#121a30!important;color:#e7edff!important;border-color:rgba(157,179,255,.2)!important;border-radius:10px}
-[data-testid="stSlider"] label,[data-testid="stSlider"] label p{color:#bbc8e7!important}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(244,247,255,.96));border-right:1px solid #e0e7f5;box-shadow:8px 0 36px rgba(66,89,145,.06)}
+[data-testid="stSidebar"] *{color:#34415f}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{border:1px solid transparent;border-radius:13px;padding:9px 11px;transition:.2s ease}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:linear-gradient(100deg,#e7f7ff,#f2edff);border-color:#d9e4f8}
+[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,247,255,.9));border:1px solid #e3e9f6;padding:18px 20px;border-radius:20px;box-shadow:0 15px 40px rgba(65,88,145,.09);backdrop-filter:blur(12px)}
+[data-testid="stMetricLabel"]{color:#77829e!important;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+[data-testid="stMetricValue"]{color:#202e4d!important;font-weight:750}
+[data-testid="stFileUploader"]{background:rgba(255,255,255,.78);border:1px dashed #88cbed;border-radius:18px;padding:12px}
+[data-testid="stFileUploaderDropzone"]{background:linear-gradient(135deg,#f1fbff,#f8f5ff);border-color:#b5dff2}
+[data-testid="stFileUploaderDropzone"] *{color:#53617f!important}
+.stButton>button,[data-testid="stDownloadButton"] button{background:linear-gradient(105deg,#269fd5,#7564e8 58%,#d477c9);border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:13px;font-weight:700;padding:.62rem 1.2rem;box-shadow:0 9px 24px rgba(104,104,210,.23);transition:.2s ease}
+.stButton>button:hover,[data-testid="stDownloadButton"] button:hover{filter:saturate(1.16) brightness(1.04);transform:translateY(-2px);box-shadow:0 13px 30px rgba(104,104,210,.28)}
+[data-testid="stDataFrame"]{border:1px solid #e1e7f3;border-radius:15px;overflow:hidden;background:rgba(255,255,255,.86)}
+[data-testid="stAlert"]{border-radius:14px;background:rgba(255,255,255,.92)}
+[data-testid="stExpander"]{background:rgba(255,255,255,.76);border:1px solid #e2e8f4;border-radius:16px;overflow:hidden}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] summary p{background:transparent!important;color:#263452!important}
+[data-testid="stSelectbox"] div[data-baseweb="select"]>div{background:#fff!important;color:#263452!important;border-color:#dce4f2!important;border-radius:11px}
+[data-testid="stSlider"] label,[data-testid="stSlider"] label p{color:#53617f!important}
 header[data-testid="stHeader"]{background:transparent}
-hr{border-color:var(--line)}
-.nw-kicker{color:var(--cyan);font-family:Consolas,monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
-.nw-title{font-family:Georgia,'Times New Roman',serif;font-size:38px;font-weight:700;letter-spacing:-1.2px;margin:0;color:#f5f6ff}
-.nw-sub{color:#aab6d2;margin-top:5px;font-size:14px}
-.nw-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(112,234,255,.24);background:rgba(18,33,52,.64);border-radius:30px;padding:7px 12px;color:#bfefff;font:11px Consolas,monospace;letter-spacing:.04em}
-.nw-note{color:#96a4c2;font-size:12px;line-height:1.65}
-.nw-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:22px;min-height:330px;margin:18px 0 28px;padding:30px 34px;border:1px solid rgba(153,179,255,.2);border-radius:26px;background:radial-gradient(ellipse at 78% 48%,rgba(72,154,196,.16),transparent 38%),linear-gradient(115deg,rgba(18,27,50,.97),rgba(13,18,36,.94) 58%,rgba(30,23,57,.9));box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
-.nw-hero:before{content:"";position:absolute;inset:-50%;z-index:-1;background:repeating-radial-gradient(ellipse at 73% 54%,transparent 0 62px,rgba(112,234,255,.055) 63px 64px,transparent 65px 102px);transform:rotate(-17deg);animation:nw-drift 34s linear infinite}
-.nw-hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(112,234,255,.65),rgba(165,139,255,.5),transparent)}
-.nw-hero-copy{position:relative;z-index:2;max-width:590px}
-.nw-hero-kicker{display:flex;align-items:center;gap:10px;color:#8fa4c8;font:10px Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase}
-.nw-live-dot{width:7px;height:7px;border-radius:50%;background:#69f4cf;box-shadow:0 0 14px #69f4cf;animation:nw-pulse 1.8s ease-in-out infinite}
-.nw-hero-title{margin:24px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(36px,4.4vw,62px);line-height:.98;letter-spacing:-2px;color:#f3f5ff}
-.nw-hero-title span{display:block;background:linear-gradient(95deg,#8aeaff 4%,#b3a4ff 48%,#f2a4ec 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nw-hero-description{max-width:470px;color:#aab8d5;font-size:14px;line-height:1.75}
-.nw-hero-stats{display:flex;gap:26px;margin-top:24px;padding-top:17px;border-top:1px solid rgba(157,179,255,.14)}
-.nw-hero-stat strong{display:block;color:#f2f5ff;font:700 22px Consolas,monospace}
-.nw-hero-stat span{display:block;margin-top:4px;color:#8292b4;font:9px Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
+hr{border-color:#e3e8f3}
+.nw-kicker{color:#286f9e;font-family:Consolas,monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.nw-title{font-family:Georgia,'Times New Roman',serif;font-size:38px;font-weight:700;letter-spacing:-1.2px;margin:0;color:#1b2947}
+.nw-sub{color:#6e7a96;margin-top:5px;font-size:14px}
+.nw-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #d8e4f6;background:rgba(255,255,255,.76);border-radius:30px;padding:7px 12px;color:#45638a;font:11px Consolas,monospace;letter-spacing:.04em}
+.nw-note{color:#6c7892;font-size:12px;line-height:1.65}
+.nw-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;gap:12px;min-height:470px;margin:18px 0 30px;padding:34px 38px;border:1px solid rgba(255,255,255,.82);border-radius:32px;background:radial-gradient(ellipse at 78% 45%,rgba(127,213,245,.68),transparent 40%),radial-gradient(ellipse at 84% 17%,rgba(207,180,255,.7),transparent 36%),linear-gradient(118deg,#fff 0%,#f1f3ff 44%,#e7f8ff 100%);box-shadow:0 30px 78px rgba(66,90,150,.16),inset 0 1px #fff}
+.nw-hero:before{content:"";position:absolute;inset:-40%;z-index:-1;background:repeating-radial-gradient(ellipse at 73% 54%,transparent 0 62px,rgba(74,137,202,.07) 63px 64px,transparent 65px 102px);transform:rotate(-17deg);animation:nw-drift 34s linear infinite}
+.nw-hero:after{content:"";position:absolute;left:6%;right:6%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#6fc8eb,#a88aef,#ed9bd7,transparent)}
+.nw-hero-copy{position:relative;z-index:2;max-width:600px}
+.nw-hero-kicker{display:flex;align-items:center;gap:10px;color:#526787;font:10px Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase}
+.nw-live-dot{width:8px;height:8px;border-radius:50%;background:#35c99b;box-shadow:0 0 14px #55ddba;animation:nw-pulse 1.8s ease-in-out infinite}
+.nw-hero-title{margin:24px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(40px,4.4vw,68px);line-height:.98;letter-spacing:-2.4px;color:#1d2a49}
+.nw-hero-title span{display:block;background:linear-gradient(95deg,#159acb 4%,#7863dd 52%,#d474c5 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nw-hero-description{max-width:490px;color:#61708e;font-size:14px;line-height:1.8}
+.nw-hero-stats{display:flex;gap:26px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(109,132,183,.2)}
+.nw-hero-stat strong{display:block;color:#253654;font:700 22px Consolas,monospace}
+.nw-hero-stat span{display:block;margin-top:4px;color:#7b87a0;font:9px Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
 .nw-hero-visual{position:relative;min-width:0;display:grid;place-items:center}
-.nw-hero-visual:before,.nw-hero-visual:after{content:"";position:absolute;width:min(35vw,390px);aspect-ratio:1;border:1px solid rgba(112,234,255,.24);border-radius:50%;transform:rotate(-24deg) scaleY(.34);box-shadow:0 0 22px rgba(112,234,255,.12);animation:nw-orbit 20s linear infinite}
-.nw-hero-visual:after{width:min(30vw,330px);border-color:rgba(245,141,224,.28);transform:rotate(25deg) scaleY(.42);animation-direction:reverse;animation-duration:28s}
-.nw-hero-art{position:relative;z-index:1;width:min(100%,470px);height:auto;max-height:300px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 12px 34px rgba(94,208,255,.18));mix-blend-mode:screen}
-.nw-hero-tag{position:absolute;right:18px;bottom:9px;color:#8ea4c8;font:9px Consolas,monospace;letter-spacing:1.4px}
+.nw-hero-visual:before,.nw-hero-visual:after{content:"";position:absolute;width:min(37vw,450px);aspect-ratio:1;border:1px solid rgba(96,151,213,.24);border-radius:50%;transform:rotate(-24deg) scaleY(.34);box-shadow:0 0 36px rgba(111,192,233,.2);animation:nw-orbit 26s linear infinite}
+.nw-hero-visual:after{width:min(32vw,380px);border-color:rgba(173,125,214,.3);transform:rotate(25deg) scaleY(.42);animation-direction:reverse;animation-duration:34s}
+.nw-hero-art{position:relative;z-index:1;width:min(112%,650px);height:auto;max-height:430px;object-fit:contain;filter:drop-shadow(0 24px 36px rgba(58,103,180,.22));mix-blend-mode:normal}
+.nw-hero-tag{position:absolute;right:8px;bottom:2px;color:#63799f;font:9px Consolas,monospace;letter-spacing:1.4px}
 @keyframes nw-pulse{50%{opacity:.45;box-shadow:0 0 5px #69f4cf}}
 @keyframes nw-orbit{to{rotate:360deg}}
 @keyframes nw-drift{to{transform:rotate(343deg)}}
-@media(max-width:850px){.nw-hero{grid-template-columns:1fr;padding:25px;gap:8px}.nw-hero-visual{min-height:220px}.nw-hero-art{max-height:230px}.nw-hero-title{font-size:42px}.nw-hero-stats{gap:18px}}
+@media(max-width:850px){.nw-hero{grid-template-columns:1fr;padding:25px;gap:8px;min-height:0}.nw-hero-visual{min-height:290px}.nw-hero-art{max-height:280px}.nw-hero-title{font-size:42px}.nw-hero-stats{gap:18px}}
 @media(prefers-reduced-motion:reduce){.nw-hero:before,.nw-live-dot,.nw-hero-visual:before,.nw-hero-visual:after{animation:none}}
 footer{visibility:hidden}
 </style>
 """, unsafe_allow_html=True)
 
-# Supabase Auth owns account credentials; this app never stores raw passwords.
-supabase_config = get_supabase_config()
-if not supabase_config:
-    st.error("Supabase параметрлері табылмады. `.streamlit/secrets.toml` файлына жоба URL-і мен publishable key мәндерін енгізіңіз.")
-    st.code('[supabase]\nurl = "https://YOUR_PROJECT.supabase.co"\npublishable_key = "sb_publishable_..."', language="toml")
-    st.stop()
+if "current_user" not in st.session_state:
+    st.session_state.current_user = None
 
-try:
-    if "supabase_client" not in st.session_state:
-        st.session_state.supabase_client = create_supabase_client(*supabase_config)
-    supabase = st.session_state.supabase_client
-except Exception as exc:
-    st.error(f"Supabase-пен байланыс орнатылмады: {exc}")
-    st.stop()
-
-if "supabase_user" not in st.session_state:
-    st.session_state.supabase_user = None
-
-if not st.session_state.supabase_user:
+if not st.session_state.current_user:
     chosen_language = st.selectbox("Тіл / Язык / Language", list(LANGS), index=list(LANGS.values()).index(lang_code), key="auth_language")
     if LANGS[chosen_language] != lang_code:
         st.session_state.language = LANGS[chosen_language]
@@ -199,79 +186,36 @@ if not st.session_state.supabase_user:
     st.markdown("<div class='nw-title'>Қош келдіңіз</div><div class='nw-sub'>Жалғастыру үшін аккаунтқа кіріңіз немесе жаңасын жасаңыз.</div>", unsafe_allow_html=True)
     if st.session_state.get("auth_notice"):
         st.success(st.session_state.pop("auth_notice"))
-    login_tab, signup_tab, recovery_tab = st.tabs(["Кіру", "Тіркелу", "Құпиясөзді ұмыттыңыз ба?"])
+    login_tab, signup_tab = st.tabs(["Кіру", "Тіркелу"])
     with login_tab:
         with st.form("login_form"):
             login_email = st.text_input("Электрондық пошта", key="login_email")
             login_password = st.text_input("Құпиясөз", type="password", key="login_password")
             login_submit = st.form_submit_button("Кіру", type="primary", use_container_width=True)
         if login_submit:
-            try:
-                response = supabase.auth.sign_in_with_password({"email": login_email.strip().lower(), "password": login_password})
-                user = response.user
-                if user is None:
-                    st.error("Пошта немесе құпиясөз қате.")
-                else:
-                    st.session_state.supabase_user = {"id": user.id, "email": user.email}
-                    try:
-                        log_activity(supabase, "login")
-                    except Exception:
-                        st.warning("Жүйеге кірдіңіз, бірақ кіру журналын жазу мүмкін болмады. `supabase_schema.sql` SQL Editor-де орындалғанын тексеріңіз.")
-                    st.rerun()
-            except Exception:
-                st.error("Кіру орындалмады. Пошта мен құпиясөзді тексеріңіз немесе электрондық поштаңызды растаңыз.")
+            user, message = authenticate(login_email, login_password)
+            if user:
+                st.session_state.current_user = user
+                st.rerun()
+            st.error(message)
     with signup_tab:
         with st.form("signup_form"):
             signup_email = st.text_input("Электрондық пошта", key="signup_email")
             signup_password = st.text_input("Құпиясөз (кемінде 10 таңба)", type="password", key="signup_password")
             signup_confirm = st.text_input("Құпиясөзді қайталаңыз", type="password", key="signup_confirm")
+            signup_admin_key = st.text_input("Әкімші setup кілті (әкімші аккаунты үшін)", type="password", key="signup_admin_key")
             signup_submit = st.form_submit_button("Аккаунт жасау", type="primary", use_container_width=True)
         if signup_submit:
             error = validate_signup(signup_email, signup_password, signup_confirm)
             if error:
                 st.error(error)
             else:
-                try:
-                    response = supabase.auth.sign_up({"email": signup_email.strip().lower(), "password": signup_password})
-                    if response.session and response.user:
-                        st.session_state.supabase_user = {"id": response.user.id, "email": response.user.email}
-                        try:
-                            log_activity(supabase, "login")
-                        except Exception:
-                            pass
-                        st.rerun()
-                    st.session_state.auth_notice = "Аккаунт жасалды. Электрондық поштаға келген сілтемемен оны растаңыз, содан кейін кіріңіз."
+                user, message = create_user(signup_email, signup_password, signup_admin_key)
+                if user:
+                    st.session_state.current_user = user
+                    st.session_state.auth_notice = "Аккаунт SQLite базасында жасалды."
                     st.rerun()
-                except Exception:
-                    st.error("Аккаунт жасау орындалмады. Бұл пошта тіркелген болуы мүмкін немесе email растамасы күтіліп тұр.")
-    with recovery_tab:
-        st.write("Поштаңызға қалпына келтіру коды жіберіледі. Кодты енгізіп, жаңа құпиясөз орнатыңыз.")
-        with st.form("recovery_request_form"):
-            recovery_email = st.text_input("Электрондық пошта", key="recovery_email")
-            send_recovery = st.form_submit_button("Қалпына келтіру кодын жіберу", type="primary", use_container_width=True)
-        if send_recovery:
-            try:
-                supabase.auth.reset_password_for_email(recovery_email.strip().lower())
-                st.session_state.recovery_sent = True
-                st.success("Егер бұл пошта аккаунтқа тіркелген болса, қалпына келтіру хаты жіберілді.")
-            except Exception:
-                st.error("Хатты жіберу мүмкін болмады. Пошта мекенжайын тексеріп, кейін қайталап көріңіз.")
-        if st.session_state.get("recovery_sent"):
-            with st.form("recovery_finish_form"):
-                recovery_code = st.text_input("Email-дегі қалпына келтіру коды", key="recovery_code")
-                new_password = st.text_input("Жаңа құпиясөз (кемінде 10 таңба)", type="password", key="recovery_new_password")
-                finish_recovery = st.form_submit_button("Жаңа құпиясөзді сақтау", type="primary", use_container_width=True)
-            if finish_recovery:
-                if len(new_password) < 10:
-                    st.error("Құпиясөз кемінде 10 таңбадан тұруы керек.")
-                else:
-                    try:
-                        supabase.auth.verify_otp({"email": st.session_state.get("recovery_email", "").strip().lower(), "token": recovery_code.strip(), "type": "recovery"})
-                        supabase.auth.update_user({"password": new_password})
-                        st.session_state.recovery_sent = False
-                        st.success("Құпиясөз жаңартылды. Енді кіре аласыз.")
-                    except Exception:
-                        st.error("Код жарамсыз немесе мерзімі өткен. Жаңа код сұратыңыз.")
+                st.error(message or "Аккаунт жасау орындалмады.")
     st.stop()
 
 @st.cache_data(show_spinner=False)
@@ -325,10 +269,10 @@ def read_csv_bytes(data: bytes, sample_limit: int = 50000) -> tuple[pd.DataFrame
 
 def style_fig(fig, height=270):
     fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      font=dict(family="Segoe UI, sans-serif", color="#c3cde5", size=12),
-                      margin=dict(l=8, r=8, t=12, b=8), legend=dict(font=dict(color="#c3cde5")))
-    fig.update_xaxes(gridcolor="rgba(168,187,230,.12)", zerolinecolor="rgba(168,187,230,.12)", color="#aebbd8")
-    fig.update_yaxes(gridcolor="rgba(168,187,230,.12)", zerolinecolor="rgba(168,187,230,.12)", color="#aebbd8")
+                      font=dict(family="Segoe UI, sans-serif", color="#52617f", size=12),
+                      margin=dict(l=8, r=8, t=12, b=8), legend=dict(font=dict(color="#52617f")))
+    fig.update_xaxes(gridcolor="rgba(100,123,165,.14)", zerolinecolor="rgba(100,123,165,.18)", color="#64728e")
+    fig.update_yaxes(gridcolor="rgba(100,123,165,.14)", zerolinecolor="rgba(100,123,165,.18)", color="#64728e")
     return fig
 
 with st.sidebar:
@@ -337,30 +281,29 @@ with st.sidebar:
         st.session_state.language = LANGS[chosen_language]
         st.rerun()
     st.markdown("<div style='display:flex;align-items:center;gap:10px;margin:8px 2px 28px'><div style='background:linear-gradient(135deg,#ff62c7,#9462f6);border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:white;font-size:20px'>◈</div><div><b style='font-size:16px;letter-spacing:1px'>NIGHTWATCH</b><br><span style='font-size:10px;letter-spacing:1px;color:#9e85ac'>ЖЕЛІ ҚАУІПСІЗДІГІ</span></div></div>", unsafe_allow_html=True)
-    st.caption(f"Аккаунт: {st.session_state.supabase_user['email']}")
+    st.caption(f"Аккаунт: {st.session_state.current_user['email']}")
+    if st.session_state.current_user.get("role") == "admin":
+        st.success("Әкімші")
     if st.button("Шығу", use_container_width=True):
-        try:
-            log_activity(supabase, "logout")
-        except Exception:
-            pass
-        try:
-            supabase.auth.sign_out()
-        finally:
-            st.session_state.supabase_user = None
+        log_activity(st.session_state.current_user, "logout")
+        st.session_state.current_user = None
         st.rerun()
     st.caption("БАСҚАРУ ПАНЕЛІ")
     page_ids = ["Басты бет", "Анықтау", "Қолмен тексеру", "Тірі симуляция", "Модельдер", "Деректер зертханасы", "Жоба жайлы"]
+    if st.session_state.current_user.get("role") == "admin":
+        page_ids.append("Әкімші панелі")
     selected_page = st.radio("Бөлімді таңда", page_ids, format_func=tr, label_visibility="collapsed", key="nav_page")
     page = selected_page
     st.markdown("**📂 Трафик файлы**")
     uploaded = st.file_uploader("CSV файлын таңда", type=["csv"], help="CIC-IDS2017 сияқты желілік ағын деректерінің CSV файлы", label_visibility="collapsed", key="traffic_csv")
-    st.caption("CSV · 512 МБ-қа дейін · файл осы талдауға ғана қолданылады.")
+    st.caption("CSV · 512 МБ-қа дейін · жүктелген файл SQLite базасына сақталады.")
     st.divider()
     st.markdown("**◉ Талдау жүйесі дайын**")
     st.caption("Машиналық оқыту · интерактивті демо")
 
 if uploaded:
     try:
+        store_upload(st.session_state.current_user, uploaded.name, uploaded.getvalue())
         with st.spinner("Үлкен CSV файлы жадқа үнемді түрде оқылып жатыр…"):
             df, source_rows, was_sampled = read_csv_bytes(uploaded.getvalue())
         df.columns = [str(c).strip() for c in df.columns]
@@ -372,6 +315,39 @@ else:
     df = make_demo_data()
     source_rows, was_sampled = len(df), False
     data_origin = "Сынақ дерегі · синтетикалық үлгі"
+
+if page == "Әкімші панелі" and st.session_state.current_user.get("role") == "admin":
+    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ҚОЛЖЕТІМДІЛІК ЖӘНЕ АУДИТ</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-title'>Әкімші панелі</div><div class='nw-sub'>Аккаунттар, кіру әрекеттері және жүктелген CSV файлдары SQLite базасынан оқылады.</div>", unsafe_allow_html=True)
+    users, events, uploads = admin_snapshot()
+    m1,m2,m3 = st.columns(3)
+    m1.metric("Аккаунт",len(users)); m2.metric("Журнал оқиғасы",len(events)); m3.metric("Сақталған файл",len(uploads))
+    st.subheader("Аккаунттарға қолжетімділік")
+    st.dataframe(pd.DataFrame(users).rename(columns={"email":"Email","role":"Рөл","is_blocked":"Бұғатталған","created_at":"Тіркелген уақыты"}),use_container_width=True,hide_index=True)
+    candidates = [u for u in users if u["role"] != "admin"]
+    if candidates:
+        selected = st.selectbox("Басқарылатын аккаунт",candidates,format_func=lambda u:f"{u['email']} · {'бұғатталған' if u['is_blocked'] else 'белсенді'}",key="admin_user")
+        c1,c2 = st.columns(2)
+        if selected["is_blocked"]:
+            if c1.button("Қолжетімділікті ашу",type="primary"):
+                set_blocked(st.session_state.current_user,selected["id"],False); st.rerun()
+        elif c1.button("Қолжетімділікті бұғаттау"):
+            set_blocked(st.session_state.current_user,selected["id"],True); st.rerun()
+    st.subheader("Жүктелген файлдар")
+    if uploads:
+        st.dataframe(pd.DataFrame(uploads).rename(columns={"email":"Жүктеген аккаунт","filename":"Файл","byte_count":"Байт","sha256":"SHA-256","created_at":"Жүктелген уақыты"}),use_container_width=True,hide_index=True)
+        file_choices = {f"{u['filename']} · {u['email']} · {u['created_at']}":u["id"] for u in uploads}
+        selected_file = st.selectbox("SQLite ішінен жүктеп алу",list(file_choices),key="admin_download")
+        stored = fetch_upload(file_choices[selected_file])
+        if stored:
+            st.download_button("Файлды жүктеу",stored[1],stored[0],mime="text/csv")
+        if st.button("Таңдалған файлды өшіру"):
+            delete_upload(st.session_state.current_user,file_choices[selected_file]); st.rerun()
+    else:
+        st.info("Әзірге сақталған файл жоқ.")
+    st.subheader("Кіру және әрекеттер журналы")
+    st.dataframe(pd.DataFrame(events).rename(columns={"email":"Email","event":"Оқиға","created_at":"Уақыты","details":"Толығырақ"}),use_container_width=True,hide_index=True)
+    st.stop()
 
 # Drop empty and duplicate columns safely; preserve the unmodified row index for display.
 df = df.loc[:, ~df.columns.duplicated()].copy()
