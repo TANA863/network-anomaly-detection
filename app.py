@@ -177,47 +177,6 @@ footer{visibility:hidden}
 if "current_user" not in st.session_state:
     st.session_state.current_user = None
 
-if not st.session_state.current_user:
-    chosen_language = st.selectbox("Тіл / Язык / Language", list(LANGS), index=list(LANGS.values()).index(lang_code), key="auth_language")
-    if LANGS[chosen_language] != lang_code:
-        st.session_state.language = LANGS[chosen_language]
-        st.rerun()
-    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ҚАУІПСІЗ КІРУ</div>", unsafe_allow_html=True)
-    st.markdown("<div class='nw-title'>Қош келдіңіз</div><div class='nw-sub'>Жалғастыру үшін аккаунтқа кіріңіз немесе жаңасын жасаңыз.</div>", unsafe_allow_html=True)
-    if st.session_state.get("auth_notice"):
-        st.success(st.session_state.pop("auth_notice"))
-    login_tab, signup_tab = st.tabs(["Кіру", "Тіркелу"])
-    with login_tab:
-        with st.form("login_form"):
-            login_email = st.text_input("Электрондық пошта", key="login_email")
-            login_password = st.text_input("Құпиясөз", type="password", key="login_password")
-            login_submit = st.form_submit_button("Кіру", type="primary", use_container_width=True)
-        if login_submit:
-            user, message = authenticate(login_email, login_password)
-            if user:
-                st.session_state.current_user = user
-                st.rerun()
-            st.error(message)
-    with signup_tab:
-        with st.form("signup_form"):
-            signup_email = st.text_input("Электрондық пошта", key="signup_email")
-            signup_password = st.text_input("Құпиясөз (кемінде 10 таңба)", type="password", key="signup_password")
-            signup_confirm = st.text_input("Құпиясөзді қайталаңыз", type="password", key="signup_confirm")
-            signup_admin_key = st.text_input("Әкімші setup кілті (әкімші аккаунты үшін)", type="password", key="signup_admin_key")
-            signup_submit = st.form_submit_button("Аккаунт жасау", type="primary", use_container_width=True)
-        if signup_submit:
-            error = validate_signup(signup_email, signup_password, signup_confirm)
-            if error:
-                st.error(error)
-            else:
-                user, message = create_user(signup_email, signup_password, signup_admin_key)
-                if user:
-                    st.session_state.current_user = user
-                    st.session_state.auth_notice = "Аккаунт SQLite базасында жасалды."
-                    st.rerun()
-                st.error(message or "Аккаунт жасау орындалмады.")
-    st.stop()
-
 @st.cache_data(show_spinner=False)
 def make_demo_data(n: int = 1800) -> pd.DataFrame:
     """Create clearly labelled synthetic flows so the app works before a CSV is uploaded."""
@@ -281,25 +240,78 @@ with st.sidebar:
         st.session_state.language = LANGS[chosen_language]
         st.rerun()
     st.markdown("<div style='display:flex;align-items:center;gap:10px;margin:8px 2px 28px'><div style='background:linear-gradient(135deg,#ff62c7,#9462f6);border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:white;font-size:20px'>◈</div><div><b style='font-size:16px;letter-spacing:1px'>NIGHTWATCH</b><br><span style='font-size:10px;letter-spacing:1px;color:#9e85ac'>ЖЕЛІ ҚАУІПСІЗДІГІ</span></div></div>", unsafe_allow_html=True)
-    st.caption(f"Аккаунт: {st.session_state.current_user['email']}")
-    if st.session_state.current_user.get("role") == "admin":
-        st.success("Әкімші")
-    if st.button("Шығу", use_container_width=True):
-        log_activity(st.session_state.current_user, "logout")
-        st.session_state.current_user = None
+    current_user = st.session_state.current_user
+    if current_user:
+        st.caption(f"Аккаунт: {current_user['email']}")
+        if current_user.get("role") == "admin":
+            st.success("Әкімші")
+        if st.button("Шығу", use_container_width=True):
+            log_activity(current_user, "logout")
+            st.session_state.current_user = None
+            st.rerun()
+    elif st.button("👤 Кіру / тіркелу", use_container_width=True, type="primary"):
+        st.session_state.nav_page = "Аккаунт"
         st.rerun()
     st.caption("БАСҚАРУ ПАНЕЛІ")
     page_ids = ["Басты бет", "Анықтау", "Қолмен тексеру", "Тірі симуляция", "Модельдер", "Деректер зертханасы", "Жоба жайлы"]
-    if st.session_state.current_user.get("role") == "admin":
+    if current_user and current_user.get("role") == "admin":
         page_ids.append("Әкімші панелі")
+    page_ids.append("Аккаунт")
     selected_page = st.radio("Бөлімді таңда", page_ids, format_func=tr, label_visibility="collapsed", key="nav_page")
     page = selected_page
     st.markdown("**📂 Трафик файлы**")
-    uploaded = st.file_uploader("CSV файлын таңда", type=["csv"], help="CIC-IDS2017 сияқты желілік ағын деректерінің CSV файлы", label_visibility="collapsed", key="traffic_csv")
-    st.caption("CSV · 512 МБ-қа дейін · жүктелген файл SQLite базасына сақталады.")
+    if current_user:
+        uploaded = st.file_uploader("CSV файлын таңда", type=["csv"], help="CIC-IDS2017 сияқты желілік ағын деректерінің CSV файлы", label_visibility="collapsed", key="traffic_csv")
+        st.caption("CSV · 512 МБ-қа дейін · SQLite базасына сақталады.")
+    else:
+        uploaded = None
+        st.caption("CSV жүктеу үшін аккаунтқа кіріңіз.")
+        if st.button("🔒 Кіру және файл жүктеу", use_container_width=True):
+            st.session_state.nav_page = "Аккаунт"
+            st.rerun()
     st.divider()
     st.markdown("**◉ Талдау жүйесі дайын**")
     st.caption("Машиналық оқыту · интерактивті демо")
+
+if page == "Аккаунт":
+    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ЖЕРГІЛІКТІ АККАУНТ</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-title'>Қош келдіңіз</div><div class='nw-sub'>Сайтты аккаунтсыз көре аласыз. CSV датасетін жүктеу үшін кіріңіз немесе тіркеліңіз.</div>", unsafe_allow_html=True)
+    if st.session_state.current_user:
+        st.success(f"Сіз {st.session_state.current_user['email']} аккаунтымен кіріп тұрсыз.")
+        st.info("Файл жүктеу үшін сол жақ панельдегі CSV өрісін пайдаланыңыз.")
+        st.stop()
+    login_tab, signup_tab = st.tabs(["Кіру", "Тіркелу"])
+    with login_tab:
+        with st.form("login_form"):
+            login_email = st.text_input("Электрондық пошта", key="login_email")
+            login_password = st.text_input("Құпиясөз", type="password", key="login_password")
+            login_submit = st.form_submit_button("Кіру", type="primary", use_container_width=True)
+        if login_submit:
+            user, message = authenticate(login_email, login_password)
+            if user:
+                st.session_state.current_user = user
+                st.session_state.nav_page = "Басты бет"
+                st.rerun()
+            st.error(message)
+    with signup_tab:
+        with st.form("signup_form"):
+            signup_email = st.text_input("Электрондық пошта", key="signup_email")
+            signup_password = st.text_input("Құпиясөз (кемінде 10 таңба)", type="password", key="signup_password")
+            signup_confirm = st.text_input("Құпиясөзді қайталаңыз", type="password", key="signup_confirm")
+            signup_admin_key = st.text_input("Әкімші setup кілті (әкімші аккаунты үшін)", type="password", key="signup_admin_key")
+            signup_submit = st.form_submit_button("Аккаунт жасау", type="primary", use_container_width=True)
+        if signup_submit:
+            error = validate_signup(signup_email, signup_password, signup_confirm)
+            if error:
+                st.error(error)
+            else:
+                user, message = create_user(signup_email, signup_password, signup_admin_key)
+                if user:
+                    st.session_state.current_user = user
+                    st.session_state.nav_page = "Басты бет"
+                    st.rerun()
+                st.error(message or "Аккаунт жасау орындалмады.")
+    st.stop()
 
 if uploaded:
     try:
