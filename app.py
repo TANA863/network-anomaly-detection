@@ -19,7 +19,7 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              roc_curve, roc_auc_score)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from nightwatch_sqlite import (authenticate, create_user, delete_upload, log_activity,
+from nightwatch_sqlite import (ADMIN_EMAIL, authenticate, create_user, delete_upload, log_activity,
                                admin_snapshot, fetch_upload, set_blocked, store_upload,
                                validate_signup)
 
@@ -295,11 +295,14 @@ if page == "Аккаунт":
                 st.rerun()
             st.error(message)
     with signup_tab:
+        signup_email = st.text_input("Электрондық пошта", key="signup_email")
         with st.form("signup_form"):
-            signup_email = st.text_input("Электрондық пошта", key="signup_email")
             signup_password = st.text_input("Құпиясөз (кемінде 10 таңба)", type="password", key="signup_password")
             signup_confirm = st.text_input("Құпиясөзді қайталаңыз", type="password", key="signup_confirm")
-            signup_admin_key = st.text_input("Әкімші setup кілті (әкімші аккаунты үшін)", type="password", key="signup_admin_key")
+            if signup_email.strip().lower() == ADMIN_EMAIL:
+                signup_admin_key = st.text_input("Әкімші setup кілті", type="password", key="signup_admin_key")
+            else:
+                signup_admin_key = ""
             signup_submit = st.form_submit_button("Аккаунт жасау", type="primary", use_container_width=True)
         if signup_submit:
             error = validate_signup(signup_email, signup_password, signup_confirm)
