@@ -234,6 +234,11 @@ def style_fig(fig, height=270):
     fig.update_yaxes(gridcolor="rgba(100,123,165,.14)", zerolinecolor="rgba(100,123,165,.18)", color="#64728e")
     return fig
 
+
+def open_account_page():
+    """Navigate through a callback so Streamlit can update the radio state safely."""
+    st.session_state.nav_page = "Аккаунт"
+
 with st.sidebar:
     chosen_language = st.selectbox("Тіл / Язык / Language", list(LANGS), index=list(LANGS.values()).index(lang_code), key="app_language")
     if LANGS[chosen_language] != lang_code:
@@ -249,9 +254,8 @@ with st.sidebar:
             log_activity(current_user, "logout")
             st.session_state.current_user = None
             st.rerun()
-    elif st.button("👤 Кіру / тіркелу", use_container_width=True, type="primary"):
-        st.session_state.nav_page = "Аккаунт"
-        st.rerun()
+    elif st.button("👤 Кіру / тіркелу", use_container_width=True, type="primary", on_click=open_account_page):
+        pass
     st.caption("БАСҚАРУ ПАНЕЛІ")
     page_ids = ["Басты бет", "Анықтау", "Қолмен тексеру", "Тірі симуляция", "Модельдер", "Деректер зертханасы", "Жоба жайлы"]
     if current_user and current_user.get("role") == "admin":
@@ -266,9 +270,7 @@ with st.sidebar:
     else:
         uploaded = None
         st.caption("CSV жүктеу үшін аккаунтқа кіріңіз.")
-        if st.button("🔒 Кіру және файл жүктеу", use_container_width=True):
-            st.session_state.nav_page = "Аккаунт"
-            st.rerun()
+        st.button("🔒 Кіру және файл жүктеу", use_container_width=True, on_click=open_account_page)
     st.divider()
     st.markdown("**◉ Талдау жүйесі дайын**")
     st.caption("Машиналық оқыту · интерактивті демо")
@@ -290,7 +292,6 @@ if page == "Аккаунт":
             user, message = authenticate(login_email, login_password)
             if user:
                 st.session_state.current_user = user
-                st.session_state.nav_page = "Басты бет"
                 st.rerun()
             st.error(message)
     with signup_tab:
@@ -308,7 +309,6 @@ if page == "Аккаунт":
                 user, message = create_user(signup_email, signup_password, signup_admin_key)
                 if user:
                     st.session_state.current_user = user
-                    st.session_state.nav_page = "Басты бет"
                     st.rerun()
                 st.error(message or "Аккаунт жасау орындалмады.")
     st.stop()
