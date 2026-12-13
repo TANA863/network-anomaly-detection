@@ -119,22 +119,22 @@ for _method in ("markdown", "write", "title", "header", "subheader", "caption", 
 # Nightwatch: голографиялық желі зертханасының визуалды жүйесі.
 st.markdown("""
 <style>
-:root{--ink:#18233f;--muted:#687592;--line:#e4e9f5;--panel:rgba(255,255,255,.78);--cyan:#168fce;--violet:#7755d9;--pink:#db72c6}
+:root{--ink:#251a38;--muted:#766a86;--line:#eee2f1;--panel:rgba(255,255,255,.82);--cyan:#d46bc5;--violet:#8b5fc8;--pink:#e56cab}
 html,body,[class*="css"]{font-family:'Segoe UI',Arial,sans-serif;color:var(--ink)}
-.stApp{background:radial-gradient(ellipse at 78% 7%,rgba(177,153,255,.28),transparent 27%),radial-gradient(ellipse at 20% 20%,rgba(116,211,244,.27),transparent 29%),linear-gradient(180deg,#f6f8ff,#f1f5ff 56%,#fff8fd);color:var(--ink)}
+.stApp{background:radial-gradient(ellipse at 78% 7%,rgba(197,156,235,.3),transparent 27%),radial-gradient(ellipse at 20% 20%,rgba(242,178,220,.25),transparent 29%),linear-gradient(180deg,#fcf8ff,#f8f1fb 56%,#fff8fb);color:var(--ink)}
 .block-container{padding-top:1.1rem;padding-bottom:3rem;max-width:1500px}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(244,247,255,.96));border-right:1px solid #e0e7f5;box-shadow:8px 0 36px rgba(66,89,145,.06)}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(250,244,252,.97));border-right:1px solid #eee2f1;box-shadow:8px 0 36px rgba(115,72,135,.07)}
 [data-testid="stSidebar"] *{color:#34415f}
 [data-testid="stSidebar"] [data-testid="stRadio"] label{border:1px solid transparent;border-radius:13px;padding:9px 11px;transition:.2s ease}
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:linear-gradient(100deg,#e7f7ff,#f2edff);border-color:#d9e4f8}
-[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,247,255,.9));border:1px solid #e3e9f6;padding:18px 20px;border-radius:20px;box-shadow:0 15px 40px rgba(65,88,145,.09);backdrop-filter:blur(12px)}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:linear-gradient(100deg,#fff0f8,#f3eaff);border-color:#ead9f0}
+[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(252,245,252,.92));border:1px solid #eee2f1;padding:18px 20px;border-radius:20px;box-shadow:0 15px 40px rgba(115,72,135,.09);backdrop-filter:blur(12px)}
 [data-testid="stMetricLabel"]{color:#77829e!important;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
 [data-testid="stMetricValue"]{color:#202e4d!important;font-weight:750}
-[data-testid="stFileUploader"]{background:rgba(255,255,255,.78);border:1px dashed #88cbed;border-radius:18px;padding:12px}
-[data-testid="stFileUploaderDropzone"]{background:linear-gradient(135deg,#f1fbff,#f8f5ff);border-color:#b5dff2}
+[data-testid="stFileUploader"]{background:rgba(255,255,255,.82);border:1px dashed #d889c4;border-radius:18px;padding:12px}
+[data-testid="stFileUploaderDropzone"]{background:linear-gradient(135deg,#fff4fa,#f5efff);border-color:#ebc5df}
 [data-testid="stFileUploaderDropzone"] *{color:#53617f!important}
-.stButton>button,[data-testid="stDownloadButton"] button{background:linear-gradient(105deg,#269fd5,#7564e8 58%,#d477c9);border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:13px;font-weight:700;padding:.62rem 1.2rem;box-shadow:0 9px 24px rgba(104,104,210,.23);transition:.2s ease}
-.stButton>button:hover,[data-testid="stDownloadButton"] button:hover{filter:saturate(1.16) brightness(1.04);transform:translateY(-2px);box-shadow:0 13px 30px rgba(104,104,210,.28)}
+.stButton>button,[data-testid="stDownloadButton"] button{background:linear-gradient(105deg,#9b65cc,#bd60bd 58%,#ec78a9);border:1px solid rgba(255,255,255,.78);color:#fff;border-radius:13px;font-weight:700;padding:.62rem 1.2rem;box-shadow:0 9px 24px rgba(166,91,178,.23);transition:.2s ease}
+.stButton>button:hover,[data-testid="stDownloadButton"] button:hover{filter:saturate(1.16) brightness(1.04);transform:translateY(-2px);box-shadow:0 13px 30px rgba(166,91,178,.28)}
 [data-testid="stDataFrame"]{border:1px solid #e1e7f3;border-radius:15px;overflow:hidden;background:rgba(255,255,255,.86)}
 [data-testid="stAlert"]{border-radius:14px;background:rgba(255,255,255,.92)}
 [data-testid="stExpander"]{background:rgba(255,255,255,.76);border:1px solid #e2e8f4;border-radius:16px;overflow:hidden}
@@ -143,27 +143,27 @@ html,body,[class*="css"]{font-family:'Segoe UI',Arial,sans-serif;color:var(--ink
 [data-testid="stSlider"] label,[data-testid="stSlider"] label p{color:#53617f!important}
 header[data-testid="stHeader"]{background:transparent}
 hr{border-color:#e3e8f3}
-.nw-kicker{color:#286f9e;font-family:Consolas,monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.nw-kicker{color:#a34d99;font-family:Consolas,monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
 .nw-title{font-family:Georgia,'Times New Roman',serif;font-size:38px;font-weight:700;letter-spacing:-1.2px;margin:0;color:#1b2947}
 .nw-sub{color:#6e7a96;margin-top:5px;font-size:14px}
 .nw-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #d8e4f6;background:rgba(255,255,255,.76);border-radius:30px;padding:7px 12px;color:#45638a;font:11px Consolas,monospace;letter-spacing:.04em}
 .nw-note{color:#6c7892;font-size:12px;line-height:1.65}
-.nw-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;gap:12px;min-height:470px;margin:18px 0 30px;padding:34px 38px;border:1px solid rgba(255,255,255,.82);border-radius:32px;background:radial-gradient(ellipse at 78% 45%,rgba(127,213,245,.68),transparent 40%),radial-gradient(ellipse at 84% 17%,rgba(207,180,255,.7),transparent 36%),linear-gradient(118deg,#fff 0%,#f1f3ff 44%,#e7f8ff 100%);box-shadow:0 30px 78px rgba(66,90,150,.16),inset 0 1px #fff}
-.nw-hero:before{content:"";position:absolute;inset:-40%;z-index:-1;background:repeating-radial-gradient(ellipse at 73% 54%,transparent 0 62px,rgba(74,137,202,.07) 63px 64px,transparent 65px 102px);transform:rotate(-17deg);animation:nw-drift 34s linear infinite}
-.nw-hero:after{content:"";position:absolute;left:6%;right:6%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#6fc8eb,#a88aef,#ed9bd7,transparent)}
+.nw-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;gap:12px;min-height:470px;margin:18px 0 30px;padding:34px 38px;border:1px solid rgba(255,255,255,.88);border-radius:32px;background:radial-gradient(ellipse at 78% 45%,rgba(239,174,219,.6),transparent 40%),radial-gradient(ellipse at 84% 17%,rgba(199,165,237,.62),transparent 36%),linear-gradient(118deg,#fff 0%,#fbf2fc 44%,#f6e8f5 100%);box-shadow:0 30px 78px rgba(112,71,132,.15),inset 0 1px #fff}
+.nw-hero:before{content:"";position:absolute;inset:-40%;z-index:-1;background:repeating-radial-gradient(ellipse at 73% 54%,transparent 0 62px,rgba(163,86,157,.07) 63px 64px,transparent 65px 102px);transform:rotate(-17deg);animation:nw-drift 34s linear infinite}
+.nw-hero:after{content:"";position:absolute;left:6%;right:6%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#d477c9,#a88aef,#ed9bd7,transparent)}
 .nw-hero-copy{position:relative;z-index:2;max-width:600px}
-.nw-hero-kicker{display:flex;align-items:center;gap:10px;color:#526787;font:10px Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase}
-.nw-live-dot{width:8px;height:8px;border-radius:50%;background:#35c99b;box-shadow:0 0 14px #55ddba;animation:nw-pulse 1.8s ease-in-out infinite}
-.nw-hero-title{margin:24px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(40px,4.4vw,68px);line-height:.98;letter-spacing:-2.4px;color:#1d2a49}
-.nw-hero-title span{display:block;background:linear-gradient(95deg,#159acb 4%,#7863dd 52%,#d474c5 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nw-hero-kicker{display:flex;align-items:center;gap:10px;color:#78617f;font:10px Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase}
+.nw-live-dot{width:8px;height:8px;border-radius:50%;background:#d46bc5;box-shadow:0 0 14px #ed9bd7;animation:nw-pulse 1.8s ease-in-out infinite}
+.nw-hero-title{margin:24px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(40px,4.4vw,68px);line-height:.98;letter-spacing:-2.4px;color:#30223e}
+.nw-hero-title span{display:block;background:linear-gradient(95deg,#a45fc8 4%,#8b5fc8 52%,#e56cab 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nw-hero-description{max-width:490px;color:#61708e;font-size:14px;line-height:1.8}
 .nw-hero-stats{display:flex;gap:26px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(109,132,183,.2)}
 .nw-hero-stat strong{display:block;color:#253654;font:700 22px Consolas,monospace}
 .nw-hero-stat span{display:block;margin-top:4px;color:#7b87a0;font:9px Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
 .nw-hero-visual{position:relative;min-width:0;display:grid;place-items:center}
-.nw-hero-visual:before,.nw-hero-visual:after{content:"";position:absolute;width:min(37vw,450px);aspect-ratio:1;border:1px solid rgba(96,151,213,.24);border-radius:50%;transform:rotate(-24deg) scaleY(.34);box-shadow:0 0 36px rgba(111,192,233,.2);animation:nw-orbit 26s linear infinite}
-.nw-hero-visual:after{width:min(32vw,380px);border-color:rgba(173,125,214,.3);transform:rotate(25deg) scaleY(.42);animation-direction:reverse;animation-duration:34s}
-.nw-hero-art{position:relative;z-index:1;width:min(112%,650px);height:auto;max-height:430px;object-fit:contain;filter:drop-shadow(0 24px 36px rgba(58,103,180,.22));mix-blend-mode:normal}
+.nw-hero-visual:before,.nw-hero-visual:after{content:"";position:absolute;width:min(37vw,450px);aspect-ratio:1;border:1px solid rgba(192,112,185,.28);border-radius:50%;transform:rotate(-24deg) scaleY(.34);box-shadow:0 0 36px rgba(215,126,193,.2);animation:nw-orbit 26s linear infinite}
+.nw-hero-visual:after{width:min(32vw,380px);border-color:rgba(151,108,201,.32);transform:rotate(25deg) scaleY(.42);animation-direction:reverse;animation-duration:34s}
+.nw-hero-art{position:relative;z-index:1;width:min(112%,650px);height:auto;max-height:430px;object-fit:contain;filter:drop-shadow(0 24px 36px rgba(151,87,166,.2));mix-blend-mode:normal}
 .nw-hero-tag{position:absolute;right:8px;bottom:2px;color:#63799f;font:9px Consolas,monospace;letter-spacing:1.4px}
 @keyframes nw-pulse{50%{opacity:.45;box-shadow:0 0 5px #69f4cf}}
 @keyframes nw-orbit{to{rotate:360deg}}
@@ -228,10 +228,10 @@ def read_csv_bytes(data: bytes, sample_limit: int = 50000) -> tuple[pd.DataFrame
 
 def style_fig(fig, height=270):
     fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      font=dict(family="Segoe UI, sans-serif", color="#52617f", size=12),
-                      margin=dict(l=8, r=8, t=12, b=8), legend=dict(font=dict(color="#52617f")))
-    fig.update_xaxes(gridcolor="rgba(100,123,165,.14)", zerolinecolor="rgba(100,123,165,.18)", color="#64728e")
-    fig.update_yaxes(gridcolor="rgba(100,123,165,.14)", zerolinecolor="rgba(100,123,165,.18)", color="#64728e")
+                      font=dict(family="Segoe UI, sans-serif", color="#65566e", size=12),
+                      margin=dict(l=8, r=8, t=12, b=8), legend=dict(font=dict(color="#65566e")))
+    fig.update_xaxes(gridcolor="rgba(139,95,159,.14)", zerolinecolor="rgba(139,95,159,.18)", color="#786a7f")
+    fig.update_yaxes(gridcolor="rgba(139,95,159,.14)", zerolinecolor="rgba(139,95,159,.18)", color="#786a7f")
     return fig
 
 
@@ -548,15 +548,25 @@ if page == "Басты бет":
     hero_b64 = base64.b64encode(hero_path.read_bytes()).decode("ascii")
 
 if page == "Жоба жайлы":
-    st.markdown("### Құралдың мақсаты")
-    st.write("Nightwatch жүктелген CSV файлындағы желі ағындарын талдап, модель күмәнді деп белгілеген жолдарды көрсетеді. Жоба трафикті тоқтатпайды; әр ескертуді маман тексеруі керек.")
-    st.markdown("#### Жұмыс тәртібі")
-    st.markdown("1. **Дерек жүктеу:** CIC-IDS2017 CSV файлын таңда.\n2. **Деректі шолу:** кластарды, бос мәндерді және белгілерді қара.\n3. **Модельді іске қосу:** белгісі бар деректе қарапайым бастапқы үлгі, Random Forest және Gradient Boosting салыстырылады.\n4. **Күдікті ағындарды қарау:** аномалия режимінде Isolation Forest сирек үлгілерді бөлек көрсетеді.\n5. **Қорытынды жасау:** дәлдік, нақтылық, толықтық, F1 өлшемі және қате болжамдарын талда.")
-    st.markdown("#### Кім қолдана алады?")
-    st.write("Студенттер модельдерді салыстырып, аномалияны анықтау тәсілін үйрене алады. Желі маманы күмәнді деп белгіленген жолдарды бастапқы тексеруге пайдалана алады.")
-    st.markdown("#### Дерек көзі")
-    st.markdown("[CIC-IDS2017 ресми деректер беті — Канаданың киберқауіпсіздік институты](https://www.unb.ca/cic/datasets/ids-2017.html)")
-    st.info("Шектеуі: дерек жиыны зертханалық ортада жиналған. Нәтиже нақты желідегі дәлдікті кепілдемейді; сынып теңгерімсіздігі мен қате дабылдарды міндетті түрде талдау керек.")
+    st.markdown("### Мәселе және өзектілік")
+    st.write("Желілік трафиктегі шабуылдарды қолмен қарау көп уақыт алады, ал сирек шабуыл белгілері қалыпты трафиктің арасында байқалмай қалуы мүмкін. Бұл жоба CSV желі ағындарын модельдермен сүзгілеп, күмәнді жолдарды әрі қарай тексеруге ұсынады.")
+    st.markdown("### Мақсат пен міндеттер")
+    st.write("**Мақсат:** белгіленген ағындарда бірнеше классикалық ML әдісін бірдей train/test бөлінісінде салыстыру және белгі жоқ деректе аномалия іздеуді көрсету.")
+    st.markdown("- CSV дерегін жүктеп, бағандар мен белгілерін зерттеу.\n- Бос, шексіз және жарамсыз мәндерді өңдеу; қайталанған жолдарды есепте көрсету.\n- Dummy baseline, Random Forest және Gradient Boosting нәтижелерін салыстыру.\n- Isolation Forest арқылы белгілері жоқ деректегі ықтимал ауытқуларды табу.\n- Метрикаларды, қате болжамдарды, шектеулерді және жүктелетін нәтижелерді ұсыну.")
+    st.markdown("### Деректер жиыны және дайындау")
+    st.write(f"Қазіргі жұмыс дерегі: **{data_origin}** · {source_rows:,} бастапқы жол · {df.shape[1]} баған. Жобаға нақты CSV жүктелмесе, интерфейс белгіленген синтетикалық демонстрациялық деректі қолданады; ол нақты желі өлшемі болып саналмайды.")
+    st.markdown("CIC-IDS2017 — қалыпты ағындармен бірге бірнеше шабуыл түрі белгіленген зертханалық желі жиыны. CSV файлдарын ресми дерек беттен алуға болады: [CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html). Баған атаулары тазартылады; модельге дейін сандық белгілер алынып, инф/NaN мәндері өңделеді. Медиана тек train бөлігінен есептеледі, сондықтан test дерегі алдын ала өңдеуге араласпайды.")
+    st.markdown("### Әдебиеттерге шолу және әдісті таңдау")
+    st.markdown("- CIC-IDS2017 деректерін сипаттайтын Sharafaldin, Lashkari және Ghorbani еңбегі белгіленген ағындар мен шабуыл түрлерін жобаның дерек негізі ретінде түсіндіреді ([мақала және дерек](https://www.unb.ca/cic/datasets/ids-2017.html)).\n- Breiman-ның Random Forest еңбегі ансамбльдік ағаштарды жіктеуге қолдануды негіздейді ([2001, DOI](https://doi.org/10.1023/A:1010933404324)).\n- Friedman Gradient Boosting-ті функция кеңістігіндегі кезеңдік оңтайландыру ретінде ұсынады ([2001, DOI](https://doi.org/10.1214/aos/1013203451)).\n- Liu, Ting және Zhou Isolation Forest-ті аномалияларды оқшаулау арқылы іздеу тәсілі ретінде сипаттайды ([2008, DOI](https://doi.org/10.1109/ICDM.2008.17)).")
+    st.markdown("**Неге осы модельдер?** Dummy baseline модельдердің көпшілік класын болжау арқылы қарапайым бастапқы деңгейді көрсетеді. Random Forest пен Gradient Boosting — табличалық сандық белгілерге арналған екі түрлі ағаш ансамблі; нәтижелері бірдей бөліністе салыстырылады. Isolation Forest жеке режимде қолданылады, өйткені ол класс белгісін талап етпейді.")
+    st.markdown("### Оқыту, тестілеу және метрикалар")
+    st.write("Белгіленген дерек 75/25 train/test болып бөлінеді; класстар жеткілікті болғанда stratify қолданылады, random_state=42 нәтижені қайталауға көмектеседі. Салыстыруда Accuracy, macro Precision, macro Recall, macro F1, ROC-AUC және оқыту уақыты беріледі. Қосымшада confusion matrix, класс бойынша есеп және қате жіктелген жолдар көрсетіледі. Модельдер беті нақты жүктелген файлдан есептелген нәтижелерді көрсетеді; жүктелген дерек болмаса, нәтижелер демоға ғана қатысты.")
+    st.markdown("### Нәтижені қолдану және шектеулер")
+    st.write("Қолданушы CSV жүктеп, деректер зертханасында құрылымын қарайды, содан соң модельдер бетінде салыстыруды іске қосады; нәтижені CSV ретінде жүктей алады. Жүйе трафикті блоктамайды және өндірістік IDS орнына жүрмейді. CIC-IDS2017 зертханалық ортаға тән, кластар теңгерімсіз болуы мүмкін, кездейсоқ бөлу уақыттық тәуелділікті ескермейді, сондықтан қате дабыл мен өткізіп алған шабуылдарды маман тексеруі тиіс.")
+    st.markdown("### Келесі дамыту қадамдары")
+    st.write("Уақыт бойынша train/test бөлу, бірнеше тәуелсіз датасетте сыртқы тексеру, кросс-валидация, ықтималдықты калибрлеу және қолданушыға арналған модель есебін қосу.")
+    st.markdown("### Технологиялар және құжаттама")
+    st.write("Python, pandas және NumPy деректерді өңдеуге; scikit-learn модельдер мен метрикаларға; Streamlit интерфейске; Plotly графиктерге; SQLite аккаунт пен аудит деректеріне пайдаланылады. Жоба мақсаты, іске қосу, дерек дайындау, әдістер, шектеулер және сілтемелер README-де жазылған.")
     st.stop()
 
 if page == "Деректер зертханасы":
@@ -682,14 +692,14 @@ with left:
             if page == "Басты бет":
                 if normal_name:
                     pie = pd.DataFrame({"Күй": ["Қалыпты", "Аномалия"], "Саны": [int((label_text == normal_name).sum()), anomaly_count]})
-                    pie_fig = px.pie(pie, names="Күй", values="Саны", hole=.58, color="Күй", color_discrete_map={"Қалыпты":"#5de0c7", "Аномалия":"#ff62c7"})
+                    pie_fig = px.pie(pie, names="Күй", values="Саны", hole=.58, color="Күй", color_discrete_map={"Қалыпты":"#c997d0", "Аномалия":"#e56cab"})
                     st.plotly_chart(style_fig(pie_fig, 250), use_container_width=True)
                 else:
                     st.info("Қалыпты/аномалия pie графигі үшін BENIGN, NORMAL не Қалыпты деп аталатын класс керек.")
         elif not numeric.empty:
             feat=numeric.columns[:min(5,len(numeric.columns))].tolist()
             trend=df[feat].head(120).reset_index(drop=True).reset_index(names="Жол реті")
-            fig=px.line(trend, x="Жол реті", y=feat, color_discrete_sequence=["#f15fca","#8b69ff","#5de0c7","#ffba69","#7aaeff"])
+            fig=px.line(trend, x="Жол реті", y=feat, color_discrete_sequence=["#e56cab","#8b69ff","#c997d0","#ffba69","#b77bc6"])
             st.plotly_chart(style_fig(fig,300), use_container_width=True)
         else:
             st.info("Бұл файлда графикке жарайтын сандық баған жоқ.")
