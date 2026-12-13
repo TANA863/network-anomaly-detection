@@ -300,7 +300,7 @@ if page == "Аккаунт":
             signup_password = st.text_input("Құпиясөз (кемінде 10 таңба)", type="password", key="signup_password")
             signup_confirm = st.text_input("Құпиясөзді қайталаңыз", type="password", key="signup_confirm")
             if signup_email.strip().lower() == ADMIN_EMAIL:
-                signup_admin_key = st.text_input("Әкімші setup кілті", type="password", key="signup_admin_key")
+                signup_admin_key = st.text_input("Әкімші setup кілті (міндетті емес)", type="password", key="signup_admin_key", help="Кілтсіз тіркелсеңіз, кәдімгі пайдаланушы аккаунты ашылады.")
             else:
                 signup_admin_key = ""
             signup_submit = st.form_submit_button("Аккаунт жасау", type="primary", use_container_width=True)

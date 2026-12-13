@@ -76,9 +76,10 @@ def create_user(email: str, password: str, admin_key: str = "") -> tuple[dict | 
     email = email.strip().lower()
     salt = secrets.token_hex(16)
     wants_admin = email == ADMIN_EMAIL
-    if wants_admin and (not ADMIN_SETUP_KEY or not hmac.compare_digest(admin_key, ADMIN_SETUP_KEY)):
-        return None, "Әкімші аккаунты үшін NIGHTWATCH_ADMIN_SETUP_KEY орнатып, дұрыс setup кілтін енгізіңіз."
-    role = "admin" if wants_admin else "user"
+    has_admin_key = bool(ADMIN_SETUP_KEY) and hmac.compare_digest(admin_key, ADMIN_SETUP_KEY)
+    # Registration is open: the setup key only opts the configured admin email
+    # into the admin role. Without it, that account is a regular user.
+    role = "admin" if wants_admin and has_admin_key else "user"
     with connect() as db:
         try:
             cur = db.execute("INSERT INTO users(email,password_hash,salt,role) VALUES(?,?,?,?)",
