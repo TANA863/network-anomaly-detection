@@ -23,7 +23,7 @@ from nightwatch_sqlite import (ADMIN_EMAIL, authenticate, create_user, delete_up
                                admin_snapshot, fetch_upload, set_blocked, store_upload,
                                validate_signup)
 
-st.set_page_config(page_title="Nightwatch | Желі қауіпсіздігі", page_icon="◈", layout="wide")
+st.set_page_config(page_title="DAAQ | Желі қауіпсіздігі", page_icon="◈", layout="wide")
 
 # Keep a stable language choice across Streamlit reruns. Page logic retains its
 # original internal identifiers; only labels shown to the user are translated.
@@ -116,7 +116,7 @@ for _method in ("markdown", "write", "title", "header", "subheader", "caption", 
         return __original(*args, **kwargs)
     setattr(st, _method, _translated_call)
 
-# Nightwatch: голографиялық желі зертханасының визуалды жүйесі.
+# DAAQ: қауіпсіздік платформасының визуалды жүйесі.
 st.markdown("""
 <style>
 :root{--ink:#251a38;--muted:#766a86;--line:#eee2f1;--panel:rgba(255,255,255,.82);--cyan:#d46bc5;--violet:#8b5fc8;--pink:#e56cab}
@@ -165,6 +165,47 @@ hr{border-color:#e3e8f3}
 .nw-hero-visual:after{width:min(32vw,380px);border-color:rgba(151,108,201,.32);transform:rotate(25deg) scaleY(.42);animation-direction:reverse;animation-duration:34s}
 .nw-hero-art{position:relative;z-index:1;width:min(112%,650px);height:auto;max-height:430px;object-fit:contain;filter:drop-shadow(0 24px 36px rgba(151,87,166,.2));mix-blend-mode:normal}
 .nw-hero-tag{position:absolute;right:8px;bottom:2px;color:#63799f;font:9px Consolas,monospace;letter-spacing:1.4px}
+.daaq-home{position:relative;isolation:isolate;overflow:hidden;min-height:690px;margin:16px 0 28px;padding:38px clamp(24px,6vw,84px) 46px;border:1px solid rgba(231,116,237,.48);border-radius:28px;background:radial-gradient(ellipse at 86% 46%,rgba(154,60,176,.34),transparent 42%),radial-gradient(ellipse at 20% 7%,rgba(129,65,160,.4),transparent 35%),linear-gradient(132deg,#28123c,#1e0d2c 64%,#35123f);box-shadow:0 28px 80px rgba(46,15,57,.3),inset 0 1px rgba(255,255,255,.1);color:#fff}
+.daaq-home:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle at 44% 28%,rgba(203,94,217,.16),transparent 2.5%),radial-gradient(circle at 48% 76%,rgba(203,94,217,.2),transparent 2.8%),radial-gradient(circle at 72% 16%,rgba(230,135,235,.19),transparent 2.2%),radial-gradient(circle at 25% 57%,rgba(203,94,217,.14),transparent 2%);filter:blur(9px)}
+.daaq-nav{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 68px;color:#fff}
+.daaq-brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:750;letter-spacing:.04em}
+.daaq-brand a{color:inherit!important;text-decoration:none!important}
+.daaq-brand-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#f5eaf9;color:#712d8b;font-size:17px}
+.daaq-links{display:flex;align-items:center;gap:clamp(18px,4vw,54px);color:rgba(255,255,255,.82);font-size:13px}
+.daaq-links a{color:inherit;text-decoration:none}
+.daaq-links a:hover{color:#f0a4ef}
+.daaq-signin{padding:10px 22px;border:1px solid rgba(255,255,255,.8);border-radius:12px;color:#fff!important}
+.daaq-hero-grid{position:relative;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;min-height:440px;gap:26px}
+.daaq-copy{position:relative;z-index:2;max-width:690px}
+.daaq-eyebrow{color:#d79be3;font:10px Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+.daaq-title{margin:24px 0 20px;color:#fff;font:750 clamp(38px,5.1vw,72px)/1.08 'Segoe UI',Arial,sans-serif;letter-spacing:-2.7px}
+.daaq-title span{display:block;background:linear-gradient(95deg,#fff 8%,#f2d6fb 48%,#dc7ce5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.daaq-description{max-width:490px;color:rgba(249,237,252,.76);font-size:14px;line-height:1.85}
+.daaq-cta{display:inline-block;margin-top:24px;padding:13px 23px;border-radius:13px;background:linear-gradient(100deg,#9a39c1,#d23ab1);box-shadow:0 12px 28px rgba(203,54,192,.26);color:#fff!important;text-decoration:none!important;font-size:13px;font-weight:700}
+.daaq-visual{position:relative;display:grid;place-items:center;min-height:390px;overflow:hidden}
+.daaq-orbit{position:absolute;width:min(39vw,440px);aspect-ratio:1;border:1px dashed rgba(226,118,231,.75);border-radius:50%;transform:rotate(-24deg) scaleY(.62)}
+.daaq-orbit:before,.daaq-orbit:after{content:"";position:absolute;inset:12%;border:1px solid rgba(222,143,238,.42);border-radius:50%;transform:rotate(26deg) scaleY(.66)}
+.daaq-orbit:after{inset:25%;border-color:rgba(222,143,238,.27);transform:rotate(-40deg) scaleY(.7)}
+.daaq-core{position:relative;z-index:1;display:grid;place-items:center;width:170px;aspect-ratio:1;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:radial-gradient(circle at 35% 28%,#e2b9f0,#9a45c2 62%,#61217e);box-shadow:0 0 0 18px rgba(187,93,210,.1),0 0 80px rgba(212,107,233,.4);font-size:66px}
+.daaq-core{animation:daaq-breathe 3.6s ease-in-out infinite}
+.daaq-visual.has-video .daaq-core{display:none}
+.daaq-video{position:absolute;z-index:1;width:min(100%,440px);aspect-ratio:1;object-fit:cover;clip-path:circle(43% at 50% 50%);opacity:.9;filter:saturate(.86) contrast(1.04);mix-blend-mode:screen}
+.daaq-node{position:absolute;z-index:2;display:grid;place-items:center;width:54px;aspect-ratio:1;border:1px solid rgba(250,224,255,.65);border-radius:50%;background:linear-gradient(145deg,#bd63d5,#732a9d);box-shadow:0 0 0 10px rgba(194,94,214,.12);font-size:23px}
+.daaq-node{animation:daaq-node-pulse 3.4s ease-in-out infinite}
+.daaq-node.one{top:17%;left:24%}.daaq-node.two{top:30%;right:7%;width:44px}.daaq-node.three{bottom:12%;left:18%;width:46px}
+.daaq-orb-crop{position:absolute;right:-18%;bottom:-50%;width:63%;aspect-ratio:1;border:30px solid #fbf6fc;border-radius:50%;background:radial-gradient(circle,#e9c8f3 0 52%,#d86bd4 53% 70%,#9b43ba 71%);box-shadow:0 0 48px rgba(244,210,255,.2)}
+body:has(.daaq-home) .stApp{background:radial-gradient(ellipse at 82% 20%,rgba(100,34,119,.34),transparent 37%),linear-gradient(145deg,#170a20,#21102b 60%,#2b1030);color:#fff}
+body:has(.daaq-home) [data-testid="stSidebar"]{display:none}
+body:has(.daaq-home) .block-container{max-width:1280px;padding-top:1.25rem}
+body:has(.daaq-home) [data-testid="stMetric"]{background:linear-gradient(145deg,rgba(56,30,69,.92),rgba(39,19,50,.9));border-color:rgba(214,147,227,.22);box-shadow:0 12px 36px rgba(12,5,17,.22)}
+body:has(.daaq-home) [data-testid="stMetricLabel"]{color:#c9acce!important}
+body:has(.daaq-home) [data-testid="stMetricValue"]{color:#fff!important}
+body:has(.daaq-home) [data-testid="stMarkdownContainer"] p,body:has(.daaq-home) [data-testid="stMarkdownContainer"] strong{color:#f6eefa}
+body:has(.daaq-home) [data-testid="stSelectbox"] div[data-baseweb="select"]>div{background:#321c3f!important;color:#fff!important;border-color:#694879!important}
+body:has(.daaq-home) [data-testid="stSlider"] label,body:has(.daaq-home) [data-testid="stSlider"] label p{color:#ead9f0!important}
+@media(max-width:850px){.daaq-home{padding:28px 24px;min-height:0}.daaq-nav{margin-bottom:38px}.daaq-links{gap:14px}.daaq-hero-grid{grid-template-columns:1fr;gap:0}.daaq-title{letter-spacing:-1.4px}.daaq-visual{min-height:310px}.daaq-core{width:130px}.daaq-orbit{width:min(72vw,360px)}}
+@keyframes daaq-breathe{50%{transform:scale(1.06);box-shadow:0 0 0 25px rgba(187,93,210,.08),0 0 100px rgba(212,107,233,.48)}}
+@keyframes daaq-node-pulse{50%{box-shadow:0 0 0 15px rgba(194,94,214,.06);filter:brightness(1.2)}}
 @keyframes nw-pulse{50%{opacity:.45;box-shadow:0 0 5px #69f4cf}}
 @keyframes nw-orbit{to{rotate:360deg}}
 @keyframes nw-drift{to{transform:rotate(343deg)}}
@@ -239,12 +280,22 @@ def open_account_page():
     """Navigate through a callback so Streamlit can update the radio state safely."""
     st.session_state.nav_page = "Аккаунт"
 
+def clear_page_route():
+    """Let the sidebar take control after a routed landing-page navigation."""
+    if "page" in st.query_params:
+        st.query_params.pop("page", None)
+
+requested_page = st.query_params.get("page")
+requested_page_map = {"home": "Басты бет", "account": "Аккаунт", "project": "Жоба жайлы", "detection": "Анықтау"}
+if requested_page in requested_page_map:
+    st.session_state.nav_page = requested_page_map[requested_page]
+
 with st.sidebar:
     chosen_language = st.selectbox("Тіл / Язык / Language", list(LANGS), index=list(LANGS.values()).index(lang_code), key="app_language")
     if LANGS[chosen_language] != lang_code:
         st.session_state.language = LANGS[chosen_language]
         st.rerun()
-    st.markdown("<div style='display:flex;align-items:center;gap:10px;margin:8px 2px 28px'><div style='background:linear-gradient(135deg,#ff62c7,#9462f6);border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:white;font-size:20px'>◈</div><div><b style='font-size:16px;letter-spacing:1px'>NIGHTWATCH</b><br><span style='font-size:10px;letter-spacing:1px;color:#9e85ac'>ЖЕЛІ ҚАУІПСІЗДІГІ</span></div></div>", unsafe_allow_html=True)
+    st.markdown("<div style='display:flex;align-items:center;gap:10px;margin:8px 2px 28px'><div style='background:linear-gradient(135deg,#ab50c7,#d43db1);border-radius:12px;width:36px;height:36px;display:grid;place-items:center;color:white;font-size:20px'>◈</div><div><b style='font-size:16px;letter-spacing:1px'>DAAQ</b><br><span style='font-size:10px;letter-spacing:1px;color:#9e85ac'>ЖЕЛІ ҚАУІПСІЗДІГІ</span></div></div>", unsafe_allow_html=True)
     current_user = st.session_state.current_user
     if current_user:
         st.caption(f"Аккаунт: {current_user['email']}")
@@ -261,8 +312,12 @@ with st.sidebar:
     if current_user and current_user.get("role") == "admin":
         page_ids.append("Әкімші панелі")
     page_ids.append("Аккаунт")
-    selected_page = st.radio("Бөлімді таңда", page_ids, format_func=tr, label_visibility="collapsed", key="nav_page")
-    page = selected_page
+    selected_page = st.radio("Бөлімді таңда", page_ids, format_func=tr, label_visibility="collapsed", key="nav_page", on_change=clear_page_route)
+    routed_page = requested_page_map.get(requested_page)
+    if routed_page and selected_page != routed_page:
+        st.session_state.nav_page = routed_page
+        st.rerun()
+    page = requested_page_map.get(requested_page, selected_page)
     st.markdown("**📂 Трафик файлы**")
     if current_user:
         uploaded = st.file_uploader("CSV файлын таңда", type=["csv"], help="CIC-IDS2017 сияқты желілік ағын деректерінің CSV файлы", label_visibility="collapsed", key="traffic_csv")
@@ -276,7 +331,7 @@ with st.sidebar:
     st.caption("Машиналық оқыту · интерактивті демо")
 
 if page == "Аккаунт":
-    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ЖЕРГІЛІКТІ АККАУНТ</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-kicker'>DAAQ · ЖЕРГІЛІКТІ АККАУНТ</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Қош келдіңіз</div><div class='nw-sub'>Сайтты аккаунтсыз көре аласыз. CSV датасетін жүктеу үшін кіріңіз немесе тіркеліңіз.</div>", unsafe_allow_html=True)
     if st.session_state.current_user:
         st.success(f"Сіз {st.session_state.current_user['email']} аккаунтымен кіріп тұрсыз.")
@@ -332,7 +387,7 @@ else:
     data_origin = "Сынақ дерегі · синтетикалық үлгі"
 
 if page == "Әкімші панелі" and st.session_state.current_user.get("role") == "admin":
-    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ҚОЛЖЕТІМДІЛІК ЖӘНЕ АУДИТ</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-kicker'>DAAQ · ҚОЛЖЕТІМДІЛІК ЖӘНЕ АУДИТ</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Әкімші панелі</div><div class='nw-sub'>Аккаунттар, кіру әрекеттері және жүктелген CSV файлдары SQLite базасынан оқылады.</div>", unsafe_allow_html=True)
     users, events, uploads = admin_snapshot()
     m1,m2,m3 = st.columns(3)
@@ -382,7 +437,7 @@ def demo_detector():
 
 if page in {"Анықтау", "Қолмен тексеру", "Тірі симуляция"}:
     detector, detector_features, eval_X, eval_y = demo_detector()
-    st.markdown(f"<div class='nw-kicker'>NIGHTWATCH · {page.upper()}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='nw-kicker'>DAAQ · {page.upper()}</div>", unsafe_allow_html=True)
     st.markdown(f"<div class='nw-title'>{page}</div><div class='nw-sub'>Оқу мақсатындағы синтетикалық желі ағындары негізінде жұмыс істейтін демонстрация.</div>", unsafe_allow_html=True)
     if page == "Анықтау":
         st.write("CSV файлын жүктеңіз немесе дайын тест дерегін қолданыңыз. Модель әр жолға аномалия ықтималдығын есептейді.")
@@ -498,7 +553,7 @@ if page in {"Анықтау", "Қолмен тексеру", "Тірі симу�
             styles = getSampleStyleSheet()
             title_style = ParagraphStyle("NightwatchTitle", parent=styles["Title"], fontName=body_font, fontSize=17, leading=22, alignment=TA_CENTER, textColor=colors.HexColor("#263b70"))
             body_style = ParagraphStyle("NightwatchBody", parent=styles["Normal"], fontName=body_font, fontSize=9, leading=13)
-            pdf_story = [Paragraph("NIGHTWATCH — Тірі симуляция журналы", title_style), Spacer(1, 5*mm),
+            pdf_story = [Paragraph("DAAQ — Тірі симуляция журналы", title_style), Spacer(1, 5*mm),
                          Paragraph(f"Құрылған уақыты: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", body_style),
                          Paragraph(f"Оқиға саны: {len(events)} · Аномалия саны: {total}", body_style), Spacer(1, 5*mm)]
             table_rows = [["Уақыт", "Нәтиже", "Ықтималдық"]]
@@ -529,23 +584,20 @@ if page in {"Анықтау", "Қолмен тексеру", "Тірі симу�
     st.stop()
 
 if page == "Басты бет":
-    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ЖЕЛІ ҚАУІПСІЗДІГІ</div>", unsafe_allow_html=True)
+    pass
 elif page == "Деректер зертханасы":
-    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ДЕРЕКТЕР</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-kicker'>DAAQ · ДЕРЕКТЕР</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Деректер зертханасы</div><div class='nw-sub'>Файлдың жолдарын, бағандарын және бос ұяшықтарын тексеріңіз.</div>", unsafe_allow_html=True)
 elif page == "Модельдер":
-    st.markdown("<div class='nw-kicker'>NIGHTWATCH · МОДЕЛЬДЕР</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-kicker'>DAAQ · МОДЕЛЬДЕР</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Модельдерді салыстыру</div><div class='nw-sub'>Сапа өлшемдерін, шатасу матрицасын және белгілердің маңызын қараңыз.</div>", unsafe_allow_html=True)
 else:
-    st.markdown("<div class='nw-kicker'>NIGHTWATCH · ЖОБА</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nw-kicker'>DAAQ · ЖОБА</div>", unsafe_allow_html=True)
     st.markdown("<div class='nw-title'>Жоба туралы</div><div class='nw-sub'>Жобаның мақсаты, дерек көзі және модельдердің шектеулері.</div>", unsafe_allow_html=True)
-st.markdown(f"<div style='margin:12px 0 16px'><span class='nw-chip'>◉ ДЕРЕК КӨЗІ · {escape(data_origin)}</span></div>", unsafe_allow_html=True)
-if was_sampled:
+if page != "Басты бет":
+    st.markdown(f"<div style='margin:12px 0 16px'><span class='nw-chip'>◉ ДЕРЕК КӨЗІ · {escape(data_origin)}</span></div>", unsafe_allow_html=True)
+if was_sampled and page != "Басты бет":
     st.info(f"Файл көлемі үлкен болғандықтан, талдау үшін {len(df):,} жол кездейсоқ іріктелді (файлда барлығы {source_rows:,} жол). Метрикалар осы іріктемеге есептеледі.")
-
-if page == "Басты бет":
-    hero_path = Path(__file__).parent / "assets" / "orbit-hero.svg"
-    hero_b64 = base64.b64encode(hero_path.read_bytes()).decode("ascii")
 
 if page == "Жоба жайлы":
     st.markdown("### Мәселе және өзектілік")
@@ -600,21 +652,35 @@ if page == "Деректер зертханасы":
     st.stop()
 
 if page == "Басты бет":
+    video_path = Path(__file__).parent / "assets" / "daaq-anomaly-intro.mp4"
+    if video_path.exists():
+        video_b64 = base64.b64encode(video_path.read_bytes()).decode("ascii")
+        visual_class = "daaq-visual has-video"
+        visual_markup = f'<video class="daaq-video" autoplay muted loop playsinline preload="metadata" aria-label="Желілік аномалияны анықтау видеосы"><source src="data:video/mp4;base64,{video_b64}" type="video/mp4"></video>'
+    else:
+        visual_class = "daaq-visual"
+        visual_markup = '<div class="daaq-core">⌁</div>'
     st.markdown(f"""
-    <section class="nw-hero">
-      <div class="nw-hero-copy">
-        <div class="nw-hero-kicker"><span class="nw-live-dot"></span> Желі радары · Жүйе дайын</div>
-        <div class="nw-hero-title">Желің қауіпсіз бе?<br><span>Тексеріп көр</span></div>
-        <div class="nw-hero-description">Nightwatch желілік ағындарды талдап, қалыпты үлгіден ауытқыған белсенділікті көрсетеді. Демо режимінде белгіленген синтетикалық ағындар қолданылады; CSV жүктесеңіз, оның кластарын және белгілерін зерттей аласыз. Нәтиже оқу мен бастапқы талдауға арналған.</div>
+    <section class="daaq-home">
+      <nav class="daaq-nav">
+        <div class="daaq-brand"><span class="daaq-brand-mark">◆</span><a href="?page=home">DAAQ</a></div>
+        <div class="daaq-links"><a href="?page=project#about">Жоба</a><a href="?page=detection#features">Мүмкіндіктер</a><a href="?page=detection#features">Талдау</a><a class="daaq-signin" href="?page=account">Кіру</a></div>
+      </nav>
+      <div class="daaq-hero-grid">
+      <div class="daaq-copy">
+        <div class="daaq-eyebrow">● ЖЕЛІ ҚАУІПСІЗДІГІ · ЖҮЙЕ ДАЙЫН</div>
+        <div class="daaq-title">Желіңіз қауіпсіз бе,<br><span>тексеріп көріңіз</span></div>
+        <div class="daaq-description">DAAQ желілік ағындарды талдап, күмәнді белсенділікті көрсетеді. Демо режимінде синтетикалық дерек қолданылады; CSV файлыңызды жүктеп, нәтижені өз дерегіңізден тексере аласыз.</div>
+        <a class="daaq-cta" href="?page=detection#features">Талдауды бастау&nbsp; →</a>
         <div class="nw-hero-stats">
           <div class="nw-hero-stat"><strong>{len(df):,}</strong><span>ағын бақылауда</span></div>
           <div class="nw-hero-stat"><strong>{df.shape[1]:02d}</strong><span>дерек бағаны</span></div>
           <div class="nw-hero-stat"><strong>04</strong><span>талдау моделі</span></div>
         </div>
       </div>
-      <div class="nw-hero-visual">
-        <img class="nw-hero-art" alt="Голографиялық планетадағы желі ағындары" src="data:image/svg+xml;base64,{hero_b64}">
-        <div class="nw-hero-tag">N/W · АҒЫН РАДАРЫ · 01</div>
+      <div class="{visual_class}" aria-hidden="true">
+        <div class="daaq-orbit"></div>{visual_markup}<div class="daaq-node one">♧</div><div class="daaq-node two">◎</div><div class="daaq-node three">⌂</div><div class="daaq-orb-crop"></div>
+      </div>
       </div>
     </section>
     """, unsafe_allow_html=True)
